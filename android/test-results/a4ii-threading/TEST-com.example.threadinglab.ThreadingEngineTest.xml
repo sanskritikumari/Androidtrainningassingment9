@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.threadinglab.ThreadingEngineTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:57" hostname="runnervm5g69j" time="1.107">
+  <properties/>
+  <testcase name="constants_areTrue" classname="com.example.threadinglab.ThreadingEngineTest" time="0.229"/>
+  <testcase name="serial_oneThread_inSubmissionOrder_correctTotal" classname="com.example.threadinglab.ThreadingEngineTest" time="0.247"/>
+  <testcase name="chunkRanges_coverTheWholeRange_withoutGapsOrOverlap" classname="com.example.threadinglab.ThreadingEngineTest" time="0.089"/>
+  <testcase name="priorityQueue_runsHighestPriorityFirst_FifoWithinAPriority" classname="com.example.threadinglab.ThreadingEngineTest" time="0.363"/>
+  <testcase name="parallel_sameAnswer_onSeveralThreadsWhenCoresAllow" classname="com.example.threadinglab.ThreadingEngineTest" time="0.178"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

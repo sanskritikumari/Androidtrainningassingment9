@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.conceptsdemo.data.TaskRepositoryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:23" hostname="runnervm5g69j" time="0.757">
+  <properties/>
+  <testcase name="restore_bringsBackTheSameTaskWithTheSameId" classname="com.example.conceptsdemo.data.TaskRepositoryTest" time="0.232"/>
+  <testcase name="database_isASingleton" classname="com.example.conceptsdemo.data.TaskRepositoryTest" time="0.084"/>
+  <testcase name="tasksFlow_reflectsChanges" classname="com.example.conceptsdemo.data.TaskRepositoryTest" time="0.175"/>
+  <testcase name="add_createsPendingTaskWithTitleAndDescription" classname="com.example.conceptsdemo.data.TaskRepositoryTest" time="0.125"/>
+  <testcase name="update_toggle_and_delete" classname="com.example.conceptsdemo.data.TaskRepositoryTest" time="0.141"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

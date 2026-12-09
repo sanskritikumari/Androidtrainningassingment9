@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskrunner.TaskEngineTimingTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:54" hostname="runnervm5g69j" time="12.484">
+  <properties/>
+  <testcase name="dependencies_waitForTheirInputs_andTakeTheCriticalPath" classname="com.example.taskrunner.TaskEngineTimingTest" time="1.918"/>
+  <testcase name="asyncThreads_totalIsTheLongestTask_onFourThreads" classname="com.example.taskrunner.TaskEngineTimingTest" time="1.226"/>
+  <testcase name="sync_takesTheSum_andRunsInTheGivenOrder_onTheCallingThread" classname="com.example.taskrunner.TaskEngineTimingTest" time="3.603"/>
+  <testcase name="syncBackground_isStillSequential_butOffTheCallingThread" classname="com.example.taskrunner.TaskEngineTimingTest" time="3.608"/>
+  <testcase name="timeout_stopsAt900ms" classname="com.example.taskrunner.TaskEngineTimingTest" time="0.908"/>
+  <testcase name="asyncCoroutines_concurrentOnOneThread" classname="com.example.taskrunner.TaskEngineTimingTest" time="1.21"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

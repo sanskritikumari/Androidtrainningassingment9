@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskflow.data.SettingsRepositoryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:36" hostname="runnervm5g69j" time="1.415">
+  <properties/>
+  <testcase name="otherErrors_areNotHidden" classname="com.example.taskflow.data.SettingsRepositoryTest" time="0.36"/>
+  <testcase name="valuesSurviveANewRepositoryOnTheSameFile" classname="com.example.taskflow.data.SettingsRepositoryTest" time="0.744"/>
+  <testcase name="unknownThemeValue_fallsBackToSystem" classname="com.example.taskflow.data.SettingsRepositoryTest" time="0.039"/>
+  <testcase name="defaults_whenNothingIsStored" classname="com.example.taskflow.data.SettingsRepositoryTest" time="0.023"/>
+  <testcase name="everySetter_isReflectedInTheFlow" classname="com.example.taskflow.data.SettingsRepositoryTest" time="0.238"/>
+  <testcase name="unreadableFile_givesDefaults_insteadOfCrashing" classname="com.example.taskflow.data.SettingsRepositoryTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

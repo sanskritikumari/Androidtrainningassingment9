@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskflow.ui.tasks.TasksViewModelTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:41" hostname="runnervm5g69j" time="0.477">
+  <properties/>
+  <testcase name="connectivity_and_focusTimer_flowIntoTheState" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.103"/>
+  <testcase name="filters" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.03"/>
+  <testcase name="delete_sendsUndoEvent_andUndoRestores" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.035"/>
+  <testcase name="import_whileBusy_isIgnored_andShowsProgress" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.045"/>
+  <testcase name="query_isTrimmed_andUnchangedQueriesDoNotResubscribe" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.042"/>
+  <testcase name="fastTyping_runsOnlyTheFinalQuery" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.042"/>
+  <testcase name="newQuery_cancelsThePreviousDatabaseSubscription" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.028"/>
+  <testcase name="importMessages_forEveryOutcome" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.038"/>
+  <testcase name="search_waitsExactly300msAfterTheLastKeystroke" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.034"/>
+  <testcase name="initialState_combinesAllSources" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.029"/>
+  <testcase name="toggleDone_updatesListAndPendingCount" classname="com.example.taskflow.ui.tasks.TasksViewModelTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

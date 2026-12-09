@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.configlab.ConfigRulesTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:54:15" hostname="runnervm5g69j" time="0.477">
+  <properties/>
+  <testcase name="shortName" classname="com.example.configlab.ConfigRulesTest" time="0.145"/>
+  <testcase name="sdkRange_boundariesAreInclusive" classname="com.example.configlab.ConfigRulesTest" time="0.023"/>
+  <testcase name="storageSwitch_atAndroid13_neverLeavesAGapOrOverlap" classname="com.example.configlab.ConfigRulesTest" time="0.012"/>
+  <testcase name="launchModes" classname="com.example.configlab.ConfigRulesTest" time="0.276"/>
+  <testcase name="densityBuckets_atTheirBoundaries" classname="com.example.configlab.ConfigRulesTest" time="0.0"/>
+  <testcase name="runtimePermissions_needBothDeviceAndTargetAtLeast23" classname="com.example.configlab.ConfigRulesTest" time="0.001"/>
+  <testcase name="permissionApplicability_table" classname="com.example.configlab.ConfigRulesTest" time="0.006"/>
+  <testcase name="configChanges_decodeTheBitmask" classname="com.example.configlab.ConfigRulesTest" time="0.004"/>
+  <testcase name="androidVersion_namesEverySupportedLevel" classname="com.example.configlab.ConfigRulesTest" time="0.001"/>
+  <testcase name="deviceClass_breakpointsMatchTheSw600And720Folders" classname="com.example.configlab.ConfigRulesTest" time="0.0"/>
+  <testcase name="protectionNames" classname="com.example.configlab.ConfigRulesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

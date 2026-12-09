@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TasksViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.taskflow.ui.tasks</a> &gt; <span class="el_source">TasksViewModel.kt</span></div><h1>TasksViewModel.kt</h1><pre class="source lang-java linenums">package com.example.taskflow.ui.tasks
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.taskflow.data.NetworkMonitor
+import com.example.taskflow.data.TaskRepository
+import com.example.taskflow.data.local.Task
+import com.example.taskflow.data.local.TaskFilter
+import com.example.taskflow.service.FocusState
+import com.example.taskflow.service.FocusTimer
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** One immutable object describing everything the list screen shows (UDF). */
+<span class="fc" id="L30">data class TasksUiState(</span>
+<span class="fc" id="L31">    val tasks: List&lt;Task&gt; = emptyList(),</span>
+<span class="fc" id="L32">    val filter: TaskFilter = TaskFilter.ALL,</span>
+<span class="fc" id="L33">    val pendingCount: Int = 0,</span>
+<span class="fc" id="L34">    val isOnline: Boolean = true,</span>
+<span class="fc" id="L35">    val isImporting: Boolean = false,</span>
+<span class="fc" id="L36">    val focus: FocusState = FocusState.Idle</span>
+<span class="fc" id="L37">)</span>
+
+/** One-off events (snackbars) - delivered once, unlike state. */
+<span class="pc" id="L40">data class TasksEvent(val message: String, val undo: Task? = null)</span>
+
+/**
+ * CONCEPT: Unidirectional Data Flow with StateFlow + advanced Flow operators.
+ *
+ * COMBINATION: five independent sources merge into ONE UI state:
+ *   search text (debounced) + filter --flatMapLatest--&gt; Room query
+ *   + pending count (Room) + connectivity (callbackFlow) + focus timer (Service state)
+ *   + import progress  -&gt;  combine  -&gt;  stateIn  -&gt;  Compose
+ */
+@HiltViewModel
+<span class="fc" id="L51">class TasksViewModel @Inject constructor(</span>
+<span class="fc" id="L52">    private val repository: TaskRepository,</span>
+    networkMonitor: NetworkMonitor,
+<span class="fc" id="L54">    private val focusTimer: FocusTimer</span>
+<span class="fc" id="L55">) : ViewModel() {</span>
+
+<span class="fc" id="L57">    private val _query = MutableStateFlow(&quot;&quot;)</span>
+<span class="fc" id="L58">    val query: StateFlow&lt;String&gt; = _query.asStateFlow()   // drives the TextField directly</span>
+
+<span class="fc" id="L60">    private val filter = MutableStateFlow(TaskFilter.ALL)</span>
+<span class="fc" id="L61">    private val importing = MutableStateFlow(false)</span>
+
+<span class="fc" id="L63">    private val _events = Channel&lt;TasksEvent&gt;(Channel.BUFFERED)</span>
+<span class="fc" id="L64">    val events: Flow&lt;TasksEvent&gt; = _events.receiveAsFlow()</span>
+
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    private val visibleTasks: Flow&lt;List&lt;Task&gt;&gt; =
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        combine(_query.debounce(SEARCH_DEBOUNCE_MS), filter) { q, f -&gt; q.trim() to f }</span>
+<span class="fc" id="L69">            .distinctUntilChanged()</span>
+<span class="fc" id="L70">            .flatMapLatest { (q, f) -&gt; repository.observeTasks(q, f) }  // cancels the old query</span>
+
+<span class="fc" id="L72">    val uiState: StateFlow&lt;TasksUiState&gt; = combine(</span>
+<span class="fc" id="L73">        visibleTasks,</span>
+<span class="fc" id="L74">        repository.observePendingCount(),</span>
+<span class="fc" id="L75">        networkMonitor.isOnline,</span>
+<span class="fc" id="L76">        focusTimer.state,</span>
+<span class="pc bpc" id="L77" title="1 of 4 branches missed.">        combine(filter, importing) { f, i -&gt; f to i }</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">    ) { tasks, pending, online, focus, (f, importing) -&gt;</span>
+<span class="fc bfc" id="L79" title="All 4 branches covered.">        TasksUiState(tasks, f, pending, online, importing, focus)</span>
+<span class="fc" id="L80">    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TasksUiState())</span>
+
+<span class="fc" id="L82">    fun onQueryChange(text: String) { _query.value = text }</span>
+<span class="fc" id="L83">    fun onFilterChange(newFilter: TaskFilter) { filter.value = newFilter }</span>
+
+<span class="fc" id="L85">    fun toggleDone(task: Task) = viewModelScope.launch { repository.toggleDone(task) }</span>
+
+<span class="fc" id="L87">    fun delete(task: Task) = viewModelScope.launch {</span>
+<span class="fc" id="L88">        repository.delete(task)</span>
+<span class="fc" id="L89">        _events.send(TasksEvent(&quot;Deleted \&quot;${task.title}\&quot;&quot;, undo = task))</span>
+<span class="fc" id="L90">    }</span>
+
+<span class="fc" id="L92">    fun undoDelete(task: Task) = viewModelScope.launch { repository.restore(task) }</span>
+
+    fun importFromCloud() {
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (importing.value) return</span>
+<span class="pc" id="L96">        viewModelScope.launch {</span>
+<span class="fc" id="L97">            importing.value = true</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            repository.importFromNetwork()</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                .onSuccess { added -&gt;</span>
+<span class="pc bpc" id="L100" title="1 of 4 branches missed.">                    _events.send(TasksEvent(if (added == 0) &quot;Already up to date&quot; else &quot;Imported $added task(s)&quot;))</span>
+<span class="fc" id="L101">                }</span>
+<span class="pc bpc" id="L102" title="1 of 6 branches missed.">                .onFailure { e -&gt; _events.send(TasksEvent(&quot;Import failed: ${e.message ?: &quot;network error&quot;}&quot;)) }</span>
+<span class="fc" id="L103">            importing.value = false</span>
+<span class="fc" id="L104">        }</span>
+<span class="fc" id="L105">    }</span>
+
+<span class="fc" id="L107">    fun dismissFocusResult() = focusTimer.update(FocusState.Idle)</span>
+
+    companion object {
+        const val SEARCH_DEBOUNCE_MS = 300L
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span>Generated by the Android Gradle plugin 8.5.2</div></body></html>

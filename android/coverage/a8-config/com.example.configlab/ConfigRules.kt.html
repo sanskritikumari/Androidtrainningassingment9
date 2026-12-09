@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConfigRules.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.configlab</a> &gt; <span class="el_source">ConfigRules.kt</span></div><h1>ConfigRules.kt</h1><pre class="source lang-java linenums">package com.example.configlab
+
+/** Pure rules (no Android classes) so they can be unit tested on the JVM. */
+object ConfigRules {
+
+<span class="fc bfc" id="L6" title="All 17 branches covered.">    fun androidVersion(sdk: Int): String = when (sdk) {</span>
+<span class="fc" id="L7">        21 -&gt; &quot;5.0 Lollipop&quot;; 22 -&gt; &quot;5.1 Lollipop&quot;; 23 -&gt; &quot;6.0 Marshmallow&quot;</span>
+<span class="fc" id="L8">        24 -&gt; &quot;7.0 Nougat&quot;; 25 -&gt; &quot;7.1 Nougat&quot;; 26 -&gt; &quot;8.0 Oreo&quot;; 27 -&gt; &quot;8.1 Oreo&quot;</span>
+<span class="fc" id="L9">        28 -&gt; &quot;9 Pie&quot;; 29 -&gt; &quot;10&quot;; 30 -&gt; &quot;11&quot;; 31 -&gt; &quot;12&quot;; 32 -&gt; &quot;12L&quot;</span>
+<span class="fc" id="L10">        33 -&gt; &quot;13&quot;; 34 -&gt; &quot;14&quot;; 35 -&gt; &quot;15&quot;; 36 -&gt; &quot;16&quot;</span>
+<span class="fc" id="L11">        else -&gt; &quot;API $sdk&quot;</span>
+<span class="fc" id="L12">    }</span>
+
+    /** Android versions on which a permission exists / is requested by this manifest. */
+<span class="pc" id="L15">    data class SdkRange(val from: Int = 1, val to: Int = Int.MAX_VALUE) {</span>
+<span class="fc bfc" id="L16" title="All 4 branches covered.">        operator fun contains(sdk: Int) = sdk in from..to</span>
+<span class="fc" id="L17">        fun describe() = when {</span>
+<span class="fc bfc" id="L18" title="All 4 branches covered.">            from &gt; 1 &amp;&amp; to &lt; Int.MAX_VALUE -&gt; &quot;API $from–$to&quot;</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">            from &gt; 1 -&gt; &quot;API $from+&quot;</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            to &lt; Int.MAX_VALUE -&gt; &quot;up to API $to&quot;</span>
+<span class="fc" id="L21">            else -&gt; &quot;all versions&quot;</span>
+<span class="fc" id="L22">        }</span>
+<span class="fc" id="L23">    }</span>
+
+<span class="pc" id="L25">    val permissionRanges: Map&lt;String, SdkRange&gt; = mapOf(</span>
+<span class="fc" id="L26">        &quot;android.permission.POST_NOTIFICATIONS&quot; to SdkRange(from = 33),</span>
+<span class="fc" id="L27">        &quot;android.permission.READ_MEDIA_IMAGES&quot; to SdkRange(from = 33),</span>
+<span class="fc" id="L28">        &quot;android.permission.HIGH_SAMPLING_RATE_SENSORS&quot; to SdkRange(from = 31),</span>
+<span class="fc" id="L29">        &quot;android.permission.ACTIVITY_RECOGNITION&quot; to SdkRange(from = 29),</span>
+<span class="fc" id="L30">        &quot;android.permission.READ_EXTERNAL_STORAGE&quot; to SdkRange(to = 32)       // maxSdkVersion=&quot;32&quot;</span>
+    )
+
+<span class="fc bfc" id="L33" title="All 2 branches covered.">    fun rangeOf(permission: String) = permissionRanges[permission] ?: SdkRange()</span>
+<span class="fc" id="L34">    fun appliesOn(permission: String, sdk: Int) = sdk in rangeOf(permission)</span>
+
+    /** Runtime (ask-the-user) permissions exist since Android 6.0 (API 23). */
+<span class="fc bfc" id="L37" title="All 4 branches covered.">    fun usesRuntimePermissions(deviceSdk: Int, targetSdk: Int) = deviceSdk &gt;= 23 &amp;&amp; targetSdk &gt;= 23</span>
+
+    /** PermissionInfo base protection level → name. */
+<span class="fc bfc" id="L40" title="All 6 branches covered.">    fun protectionName(base: Int) = when (base) {</span>
+<span class="fc" id="L41">        0 -&gt; &quot;normal&quot;; 1 -&gt; &quot;dangerous&quot;; 2 -&gt; &quot;signature&quot;; 3 -&gt; &quot;signatureOrSystem&quot;; 4 -&gt; &quot;internal&quot;</span>
+<span class="fc" id="L42">        else -&gt; &quot;other($base)&quot;</span>
+<span class="fc" id="L43">    }</span>
+
+    /** Device class from the smallest width in dp (the same breakpoints as the sw600dp / sw720dp folders). */
+<span class="fc" id="L46">    fun deviceClass(smallestWidthDp: Int) = when {</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        smallestWidthDp &lt; 600 -&gt; &quot;Phone&quot;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        smallestWidthDp &lt; 720 -&gt; &quot;Small tablet / foldable (sw600dp)&quot;</span>
+<span class="fc" id="L49">        else -&gt; &quot;Large tablet (sw720dp)&quot;</span>
+<span class="fc" id="L50">    }</span>
+
+    /** Density bucket the system would pick resources from. */
+<span class="fc" id="L53">    fun densityBucket(dpi: Int) = when {</span>
+<span class="fc bfc" id="L54" title="All 6 branches covered.">        dpi &lt;= 120 -&gt; &quot;ldpi&quot;; dpi &lt;= 160 -&gt; &quot;mdpi&quot;; dpi &lt;= 240 -&gt; &quot;hdpi&quot;</span>
+<span class="fc bfc" id="L55" title="All 4 branches covered.">        dpi &lt;= 320 -&gt; &quot;xhdpi&quot;; dpi &lt;= 480 -&gt; &quot;xxhdpi&quot;; else -&gt; &quot;xxxhdpi&quot;</span>
+<span class="fc" id="L56">    }</span>
+
+    /** ActivityInfo.launchMode → name. */
+<span class="fc bfc" id="L59" title="All 6 branches covered.">    fun launchModeName(mode: Int) = when (mode) {</span>
+<span class="fc" id="L60">        0 -&gt; &quot;standard&quot;; 1 -&gt; &quot;singleTop&quot;; 2 -&gt; &quot;singleTask&quot;; 3 -&gt; &quot;singleInstance&quot;; 4 -&gt; &quot;singleInstancePerTask&quot;</span>
+<span class="fc" id="L61">        else -&gt; &quot;unknown($mode)&quot;</span>
+<span class="fc" id="L62">    }</span>
+
+    /** ActivityInfo.configChanges bits handled by the activity itself. */
+<span class="fc" id="L65">    private val configBits = linkedMapOf(</span>
+<span class="fc" id="L66">        0x0080 to &quot;orientation&quot;, 0x0400 to &quot;screenSize&quot;, 0x0100 to &quot;screenLayout&quot;,</span>
+<span class="fc" id="L67">        0x0800 to &quot;smallestScreenSize&quot;, 0x0020 to &quot;keyboardHidden&quot;, 0x0010 to &quot;keyboard&quot;,</span>
+<span class="fc" id="L68">        0x0004 to &quot;locale&quot;, 0x0200 to &quot;uiMode&quot;, 0x1000 to &quot;density&quot;</span>
+    )
+<span class="fc bfc" id="L70" title="All 2 branches covered.">    fun configChangesNames(bits: Int) = configBits.filter { (bit, _) -&gt; bits and bit != 0 }.values.toList()</span>
+
+<span class="fc" id="L72">    fun shortName(permission: String) = permission.substringAfterLast('.')</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span>Generated by the Android Gradle plugin 8.5.2</div></body></html>

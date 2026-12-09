@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskDetailViewModel.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.taskflow.ui.detail</a> &gt; <span class="el_source">TaskDetailViewModel.kt</span></div><h1>TaskDetailViewModel.kt</h1><pre class="source lang-java linenums">package com.example.taskflow.ui.detail
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.taskflow.data.TaskRepository
+import com.example.taskflow.data.local.Priority
+import com.example.taskflow.data.local.Task
+import com.example.taskflow.service.FocusState
+import com.example.taskflow.service.FocusTimer
+import com.example.taskflow.util.Notifications
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+<span class="fc" id="L22">data class TaskDetailUiState(</span>
+<span class="pc" id="L23">    val isNew: Boolean = true,</span>
+<span class="pc" id="L24">    val isLoading: Boolean = false,</span>
+<span class="pc" id="L25">    val title: String = &quot;&quot;,</span>
+<span class="pc" id="L26">    val description: String = &quot;&quot;,</span>
+<span class="pc" id="L27">    val priority: Priority = Priority.MEDIUM,</span>
+<span class="fc" id="L28">    val isDone: Boolean = false,</span>
+<span class="fc" id="L29">    val titleError: Boolean = false</span>
+<span class="fc" id="L30">)</span>
+
+sealed interface DetailEvent {
+    data object Close : DetailEvent
+<span class="pc" id="L34">    data class StartFocus(val taskId: Long, val title: String, val seconds: Int) : DetailEvent</span>
+<span class="pc" id="L35">    data class Share(val text: String) : DetailEvent</span>
+}
+
+/**
+ * CONCEPT: SavedStateHandle.
+ *  - Receives the &quot;taskId&quot; navigation argument (also filled in by deep links).
+ *  - Stores unsaved form drafts, which survive rotation AND process death.
+ *
+ * COMBINATION: observes the task in Room, so if the FocusTimerService finishes while
+ * this screen is open, &quot;Done&quot; ticks on by itself.
+ */
+@HiltViewModel
+<span class="fc" id="L47">class TaskDetailViewModel @Inject constructor(</span>
+<span class="fc" id="L48">    private val savedStateHandle: SavedStateHandle,</span>
+<span class="fc" id="L49">    private val repository: TaskRepository,</span>
+    focusTimer: FocusTimer
+<span class="fc" id="L51">) : ViewModel() {</span>
+
+<span class="fc bfc" id="L53" title="All 2 branches covered.">    private val taskId: Long = savedStateHandle.get&lt;Long&gt;(&quot;taskId&quot;) ?: 0L</span>
+    private var original: Task? = null
+
+<span class="fc" id="L56">    private val _state = MutableStateFlow(</span>
+<span class="fc" id="L57">        TaskDetailUiState(</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            isNew = taskId == 0L,</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            isLoading = taskId != 0L,</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            title = savedStateHandle[KEY_TITLE] ?: &quot;&quot;,</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            description = savedStateHandle[KEY_DESC] ?: &quot;&quot;,</span>
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">            priority = savedStateHandle.get&lt;Int&gt;(KEY_PRIORITY)?.let(Priority::fromLevel) ?: Priority.MEDIUM</span>
+        )
+    )
+<span class="fc" id="L65">    val state: StateFlow&lt;TaskDetailUiState&gt; = _state.asStateFlow()</span>
+
+<span class="fc" id="L67">    val focus: StateFlow&lt;FocusState&gt; = focusTimer.state</span>
+
+<span class="fc" id="L69">    private val _events = Channel&lt;DetailEvent&gt;(Channel.BUFFERED)</span>
+<span class="fc" id="L70">    val events = _events.receiveAsFlow()</span>
+
+<span class="fc" id="L72">    init {</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (taskId != 0L) {</span>
+<span class="fc" id="L74">            viewModelScope.launch {</span>
+<span class="fc" id="L75">                repository.observeTask(taskId).collect { task -&gt;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                    if (task == null) {                      // deleted elsewhere / bad deep link</span>
+<span class="fc" id="L77">                        _events.send(DetailEvent.Close); return@collect</span>
+                    }
+<span class="fc" id="L79">                    original = task</span>
+<span class="fc" id="L80">                    val draftExists = savedStateHandle.get&lt;Boolean&gt;(KEY_DRAFT) == true</span>
+<span class="fc" id="L81">                    _state.update {</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                        if (draftExists) it.copy(isDone = task.isDone, isLoading = false)</span>
+<span class="fc" id="L83">                        else it.copy(</span>
+<span class="fc" id="L84">                            title = task.title, description = task.description,</span>
+<span class="fc" id="L85">                            priority = task.priority, isDone = task.isDone, isLoading = false</span>
+                        )
+                    }
+<span class="fc" id="L88">                }</span>
+<span class="nc" id="L89">            }</span>
+        }
+<span class="fc" id="L91">    }</span>
+
+    fun onTitleChange(v: String) {
+<span class="fc" id="L94">        savedStateHandle[KEY_TITLE] = v; markDraft()</span>
+<span class="fc" id="L95">        _state.update { it.copy(title = v, titleError = false) }</span>
+<span class="fc" id="L96">    }</span>
+
+    fun onDescriptionChange(v: String) {
+<span class="fc" id="L99">        savedStateHandle[KEY_DESC] = v; markDraft()</span>
+<span class="fc" id="L100">        _state.update { it.copy(description = v) }</span>
+<span class="fc" id="L101">    }</span>
+
+    fun onPriorityChange(p: Priority) {
+<span class="fc" id="L104">        savedStateHandle[KEY_PRIORITY] = p.level; markDraft()</span>
+<span class="fc" id="L105">        _state.update { it.copy(priority = p) }</span>
+<span class="fc" id="L106">    }</span>
+
+<span class="fc" id="L108">    fun onDoneChange(done: Boolean) = _state.update { it.copy(isDone = done) }</span>
+
+    private fun markDraft() {
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (savedStateHandle.get&lt;Boolean&gt;(KEY_DRAFT) != true) {</span>
+            // Snapshot every field the first time the user edits anything
+<span class="fc" id="L113">            val s = _state.value</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            if (!savedStateHandle.contains(KEY_TITLE)) savedStateHandle[KEY_TITLE] = s.title</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            if (!savedStateHandle.contains(KEY_DESC)) savedStateHandle[KEY_DESC] = s.description</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (!savedStateHandle.contains(KEY_PRIORITY)) savedStateHandle[KEY_PRIORITY] = s.priority.level</span>
+<span class="fc" id="L117">            savedStateHandle[KEY_DRAFT] = true</span>
+        }
+<span class="fc" id="L119">    }</span>
+
+    fun save() {
+<span class="fc" id="L122">        val s = _state.value</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (s.title.isBlank()) { _state.update { it.copy(titleError = true) }; return }</span>
+<span class="fc" id="L124">        viewModelScope.launch {</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            val base = original ?: Task(title = &quot;&quot;)</span>
+<span class="fc" id="L126">            repository.save(</span>
+<span class="fc" id="L127">                base.copy(</span>
+<span class="fc" id="L128">                    title = s.title.trim(), description = s.description.trim(),</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                    priority = s.priority, isDone = s.isDone</span>
+                )
+            )
+<span class="fc" id="L132">            _events.send(DetailEvent.Close)</span>
+<span class="fc" id="L133">        }</span>
+<span class="fc" id="L134">    }</span>
+
+    fun delete() {
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        val task = original ?: return</span>
+<span class="fc" id="L138">        viewModelScope.launch {</span>
+<span class="fc" id="L139">            repository.delete(task)</span>
+<span class="fc" id="L140">            _events.send(DetailEvent.Close)</span>
+<span class="fc" id="L141">        }</span>
+<span class="fc" id="L142">    }</span>
+
+    fun share() {
+<span class="fc" id="L145">        val s = _state.value</span>
+<span class="fc" id="L146">        val text = buildString {</span>
+<span class="fc" id="L147">            append(s.title)</span>
+<span class="fc bfc" id="L148" title="All 4 branches covered.">            if (s.description.isNotBlank()) append(&quot;\n&quot;).append(s.description)</span>
+<span class="fc" id="L149">            append(&quot;\n\nOpen in TaskFlow: &quot;).append(Notifications.deepLinkUri(taskId))</span>
+<span class="fc" id="L150">        }</span>
+<span class="fc" id="L151">        viewModelScope.launch { _events.send(DetailEvent.Share(text)) }</span>
+<span class="fc" id="L152">    }</span>
+
+    fun startFocus(seconds: Int) {
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (taskId == 0L) return</span>
+<span class="fc" id="L156">        viewModelScope.launch {</span>
+<span class="fc" id="L157">            _events.send(DetailEvent.StartFocus(taskId, _state.value.title, seconds))</span>
+<span class="fc" id="L158">        }</span>
+<span class="fc" id="L159">    }</span>
+
+    private companion object {
+        const val KEY_TITLE = &quot;draft_title&quot;
+        const val KEY_DESC = &quot;draft_desc&quot;
+        const val KEY_PRIORITY = &quot;draft_priority&quot;
+        const val KEY_DRAFT = &quot;has_draft&quot;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span>Generated by the Android Gradle plugin 8.5.2</div></body></html>

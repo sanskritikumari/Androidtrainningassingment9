@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.threadinglab.PrimesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:56" hostname="runnervm5g69j" time="0.859">
+  <properties/>
+  <testcase name="isPrime_edgeCases" classname="com.example.threadinglab.PrimesTest" time="0.211"/>
+  <testcase name="count_rangesAreHalfOpen_andAdditive" classname="com.example.threadinglab.PrimesTest" time="0.025"/>
+  <testcase name="cancellation_stopsEarly_andReturnsMinusOne" classname="com.example.threadinglab.PrimesTest" time="0.468"/>
+  <testcase name="isPrime_largestInt_doesNotOverflowTheLoop" classname="com.example.threadinglab.PrimesTest" time="0.002"/>
+  <testcase name="count_matchesKnownPrimeCountingValues" classname="com.example.threadinglab.PrimesTest" time="0.132"/>
+  <testcase name="tinyRange_stillReports" classname="com.example.threadinglab.PrimesTest" time="0.006"/>
+  <testcase name="progress_isMonotonic_andEndsAt100" classname="com.example.threadinglab.PrimesTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

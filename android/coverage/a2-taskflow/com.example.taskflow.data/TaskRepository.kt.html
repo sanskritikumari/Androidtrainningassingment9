@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskRepository.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.taskflow.data</a> &gt; <span class="el_source">TaskRepository.kt</span></div><h1>TaskRepository.kt</h1><pre class="source lang-java linenums">package com.example.taskflow.data
+
+import com.example.taskflow.data.local.Priority
+import com.example.taskflow.data.local.Task
+import com.example.taskflow.data.local.TaskDao
+import com.example.taskflow.data.local.TaskFilter
+import com.example.taskflow.data.remote.TodoApi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * CONCEPT: Repository as an INTERFACE.
+ * ViewModels, the Worker and the Service depend on this abstraction, so unit tests can
+ * swap in a fake (see FakeTaskRepository in src/test) and Hilt binds the real one.
+ */
+interface TaskRepository {
+    fun observeTasks(query: String, filter: TaskFilter): Flow&lt;List&lt;Task&gt;&gt;
+    fun observeTask(id: Long): Flow&lt;Task?&gt;
+    fun observePendingCount(): Flow&lt;Int&gt;
+    suspend fun getTask(id: Long): Task?
+    suspend fun pendingCount(): Int
+    suspend fun save(task: Task): Long
+    suspend fun toggleDone(task: Task)
+    suspend fun markDone(id: Long)
+    suspend fun delete(task: Task)
+    suspend fun restore(task: Task)
+    /** Downloads tasks from the REST API into Room. Returns how many NEW tasks were added. */
+<span class="fc" id="L30">    suspend fun importFromNetwork(limit: Int = 10): Result&lt;Int&gt;</span>
+}
+
+/**
+ * CONCEPT: Offline-first data flow.
+ * Network results are written into Room; the UI only ever observes Room.
+ * So the list works offline, and a sync simply &quot;appears&quot; in the list.
+ */
+<span class="fc" id="L38">@Singleton</span>
+<span class="fc" id="L39">class DefaultTaskRepository @Inject constructor(</span>
+<span class="fc" id="L40">    private val dao: TaskDao,</span>
+<span class="fc" id="L41">    private val api: TodoApi</span>
+) : TaskRepository {
+
+    override fun observeTasks(query: String, filter: TaskFilter) =
+<span class="fc" id="L45">        dao.observe(query, filter.ordinal)</span>
+
+<span class="nc" id="L47">    override fun observeTask(id: Long) = dao.observeById(id)</span>
+<span class="fc" id="L48">    override fun observePendingCount() = dao.observePendingCount()</span>
+<span class="fc" id="L49">    override suspend fun getTask(id: Long) = dao.getById(id)</span>
+<span class="fc" id="L50">    override suspend fun pendingCount() = dao.pendingCount()</span>
+
+    override suspend fun save(task: Task): Long =
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (task.id == 0L) dao.insert(task) else { dao.update(task); task.id }</span>
+
+<span class="pc bfc" id="L55" title="All 2 branches covered.">    override suspend fun toggleDone(task: Task) = dao.update(task.copy(isDone = !task.isDone))</span>
+<span class="pc" id="L56">    override suspend fun markDone(id: Long) = dao.markDone(id)</span>
+<span class="pc" id="L57">    override suspend fun delete(task: Task) = dao.delete(task)</span>
+<span class="pc" id="L58">    override suspend fun restore(task: Task) { dao.insert(task) }</span>
+
+<span class="fc" id="L60">    override suspend fun importFromNetwork(limit: Int): Result&lt;Int&gt; = try {</span>
+<span class="fc" id="L61">        val remote = api.getTodos(limit)</span>
+<span class="fc" id="L62">        val rowIds = dao.insertAll(remote.map { dto -&gt;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            Task(</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">                title = dto.title.replaceFirstChar { it.uppercase() },</span>
+<span class="fc" id="L65">                description = &quot;Imported from the cloud (user ${dto.userId})&quot;,</span>
+<span class="fc" id="L66">                isDone = dto.completed,</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">                priority = if (dto.id % 3 == 0L) Priority.HIGH else Priority.MEDIUM,</span>
+<span class="fc" id="L68">                remoteId = dto.id</span>
+            )
+        })
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        Result.success(rowIds.count { it != -1L })   // -1 = already existed, ignored</span>
+<span class="fc" id="L72">    } catch (e: CancellationException) {</span>
+<span class="fc" id="L73">        throw e                                         // never swallow coroutine cancellation</span>
+<span class="fc" id="L74">    } catch (e: Exception) {</span>
+<span class="fc" id="L75">        Result.failure(e)</span>
+<span class="fc" id="L76">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span>Generated by the Android Gradle plugin 8.5.2</div></body></html>

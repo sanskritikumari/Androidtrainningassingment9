@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LifecycleLog.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.lifecycledemo</a> &gt; <span class="el_source">LifecycleLog.kt</span></div><h1>LifecycleLog.kt</h1><pre class="source lang-java linenums">package com.example.lifecycledemo
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.concurrent.CopyOnWriteArrayList
+
+/**
+ * Records every lifecycle callback in the exact order it executes.
+ * Each entry goes to: the on-screen log (MainActivity), Logcat (tag &quot;LIFECYCLE&quot;)
+ * and files/lifecycle_trace.txt. Same line format as the iOS app:
+ *   timestamp|LAYER|source|event|detail
+ */
+object LifecycleLog {
+
+    /** JOB = the real work a lifecycle method performs (logged right after its callback). */
+<span class="fc" id="L23">    enum class Layer { APP, ACTIVITY, FRAGMENT, VIEW, JOB, STEP }</span>
+
+<span class="pc" id="L25">    fun job(source: String, job: String, detail: String = &quot;&quot;) = log(Layer.JOB, source, job, detail)</span>
+
+<span class="fc" id="L27">    data class Entry(</span>
+<span class="fc" id="L28">        val seq: Int, val time: Long, val layer: Layer,</span>
+<span class="fc" id="L29">        val source: String, val event: String, val detail: String</span>
+    ) {
+<span class="fc" id="L31">        fun line() = &quot;${iso.format(Date(time))}|$layer|$source|$event|$detail&quot;</span>
+    }
+
+<span class="fc" id="L34">    private val iso = SimpleDateFormat(&quot;yyyy-MM-dd'T'HH:mm:ss.SSS'Z'&quot;, Locale.US)</span>
+<span class="fc" id="L35">        .apply { timeZone = TimeZone.getTimeZone(&quot;UTC&quot;) }</span>
+
+<span class="fc" id="L37">    private val _entries = mutableListOf&lt;Entry&gt;()</span>
+<span class="fc" id="L38">    val entries: List&lt;Entry&gt; get() = synchronized(this) { _entries.toList() }</span>
+
+<span class="fc" id="L40">    private val listeners = CopyOnWriteArrayList&lt;() -&gt; Unit&gt;()</span>
+<span class="fc" id="L41">    private val onceKeys = mutableSetOf&lt;String&gt;()</span>
+    private var file: File? = null
+<span class="fc" id="L43">    private val main = Handler(Looper.getMainLooper())</span>
+    @Volatile private var refreshPosted = false
+
+    /** Called from Application.onCreate; earlier entries (constructor, attachBaseContext) are kept. */
+    @Synchronized fun init(context: Context) {
+<span class="fc" id="L48">        file = File(context.filesDir, &quot;lifecycle_trace.txt&quot;).apply {</span>
+<span class="fc" id="L49">            writeText(_entries.joinToString(&quot;&quot;) { it.line() + &quot;\n&quot; })</span>
+<span class="fc" id="L50">        }</span>
+<span class="fc" id="L51">    }</span>
+
+<span class="fc" id="L53">    @Synchronized fun log(layer: Layer, source: String, event: String, detail: String = &quot;&quot;) {</span>
+<span class="fc" id="L54">        val entry = Entry(_entries.size + 1, System.currentTimeMillis(), layer, source, event, detail)</span>
+<span class="fc" id="L55">        _entries += entry</span>
+<span class="fc" id="L56">        val line = entry.line()</span>
+<span class="fc" id="L57">        Log.d(&quot;LIFECYCLE&quot;, line)</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        file?.appendText(line + &quot;\n&quot;)</span>
+<span class="fc" id="L59">        postRefresh()</span>
+<span class="fc" id="L60">    }</span>
+
+    /** onMeasure / onLayout / onDraw run many times: log only the first per attach cycle. */
+<span class="fc" id="L63">    @Synchronized fun logOnce(layer: Layer, source: String, event: String, detail: String = &quot;&quot;) {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (onceKeys.add(&quot;$source.$event&quot;)) log(layer, source, event, detail)</span>
+<span class="fc" id="L65">    }</span>
+
+    @Synchronized fun resetCycle(source: String) {
+<span class="fc" id="L68">        onceKeys.removeAll { it.startsWith(&quot;$source.&quot;) }</span>
+<span class="fc" id="L69">    }</span>
+
+    /** Used by the instrumented test to label each scenario in the trace. */
+<span class="fc" id="L72">    fun mark(step: String) = log(Layer.STEP, &quot;Test&quot;, step)</span>
+
+<span class="fc" id="L74">    @Synchronized fun clearScreen() { _entries.clear(); postRefresh() }</span>
+
+<span class="fc" id="L76">    fun dump(): String = entries.joinToString(&quot;\n&quot;) { it.line() }</span>
+
+<span class="fc" id="L78">    fun addListener(l: () -&gt; Unit) = listeners.add(l)</span>
+<span class="fc" id="L79">    fun removeListener(l: () -&gt; Unit) = listeners.remove(l)</span>
+
+    private fun postRefresh() {
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (refreshPosted) return</span>
+<span class="fc" id="L83">        refreshPosted = true</span>
+<span class="fc" id="L84">        main.postDelayed({</span>
+<span class="fc" id="L85">            refreshPosted = false</span>
+<span class="fc" id="L86">            listeners.forEach { it() }</span>
+<span class="fc" id="L87">        }, 250)</span>
+<span class="fc" id="L88">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span>Generated by the Android Gradle plugin 8.5.2</div></body></html>

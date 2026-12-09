@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.conceptsdemo.data.TaskDaoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:00" hostname="runnervm5g69j" time="22.984">
+  <properties/>
+  <testcase name="getById_unknownId_returnsNull" classname="com.example.conceptsdemo.data.TaskDaoTest" time="21.673"/>
+  <testcase name="observeAll_listsPendingFirst_thenNewestFirst" classname="com.example.conceptsdemo.data.TaskDaoTest" time="0.76"/>
+  <testcase name="update_and_delete_changeTheTable" classname="com.example.conceptsdemo.data.TaskDaoTest" time="0.184"/>
+  <testcase name="observeAll_emitsAgainAfterEveryChange" classname="com.example.conceptsdemo.data.TaskDaoTest" time="0.176"/>
+  <testcase name="pendingCount_countsOnlyUnfinishedTasks" classname="com.example.conceptsdemo.data.TaskDaoTest" time="0.113"/>
+  <testcase name="insert_assignsIdAndRowCanBeReadBack" classname="com.example.conceptsdemo.data.TaskDaoTest" time="0.078"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

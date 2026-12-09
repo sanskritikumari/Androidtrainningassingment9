@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ApiClient.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.networklayer.api</a> &gt; <span class="el_source">ApiClient.kt</span></div><h1>ApiClient.kt</h1><pre class="source lang-java linenums">package com.example.networklayer.api
+
+import com.example.networklayer.network.ApiError
+import com.example.networklayer.network.HttpClient
+import com.example.networklayer.network.HttpRequest
+import com.example.networklayer.network.HttpResponse
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+
+/** A finished call: the parsed value (or error) together with the raw HTTP exchange. */
+<span class="fc" id="L14">data class ApiResult&lt;T&gt;(val value: T?, val error: ApiError?, val response: HttpResponse?) {</span>
+<span class="pc bpc" id="L15" title="1 of 2 branches missed.">    val isSuccess get() = error == null</span>
+}
+
+/**
+ * The API for https://jsonplaceholder.typicode.com (a free dummy REST API).
+ *
+ * Threading: each call runs the blocking HttpClient on a WORKER thread and delivers the result
+ * through [callbackExecutor]. The app passes an executor that posts to the MAIN thread, so the UI
+ * is only touched there. Tests pass a direct executor.
+ */
+<span class="pc" id="L25">class ApiClient(</span>
+<span class="pc" id="L26">    val baseUrl: String = BASE_URL,</span>
+<span class="pc" id="L27">    private val http: HttpClient = HttpClient(),</span>
+<span class="pc" id="L28">    private val worker: Executor = Executors.newFixedThreadPool(4),</span>
+<span class="pc" id="L29">    private val callbackExecutor: Executor = Executor { it.run() }</span>
+) {
+    companion object {
+        const val BASE_URL = &quot;https://jsonplaceholder.typicode.com&quot;
+    }
+
+<span class="fc" id="L35">    private fun request() = HttpRequest.Builder(baseUrl)</span>
+
+    // ---------------------------------------------------------------- endpoints
+
+    /** GET /posts?_limit=N → JSON array of posts */
+<span class="fc" id="L40">    fun getPosts(limit: Int = 10, callback: (ApiResult&lt;List&lt;Post&gt;&gt;) -&gt; Unit) =</span>
+<span class="fc" id="L41">        enqueue(request().get(&quot;posts&quot;).query(&quot;_limit&quot;, limit).build(), callback) { JSONArray(it).mapObjects(Post::from) }</span>
+
+    /** GET /posts/{id} → one JSON object */
+    fun getPost(id: Int, callback: (ApiResult&lt;Post&gt;) -&gt; Unit) =
+<span class="fc" id="L45">        enqueue(request().get(&quot;posts/$id&quot;).build(), callback) { Post.from(JSONObject(it)) }</span>
+
+    /** GET /users → JSON array of users with nested address/company objects */
+    fun getUsers(callback: (ApiResult&lt;List&lt;User&gt;&gt;) -&gt; Unit) =
+<span class="fc" id="L49">        enqueue(request().get(&quot;users&quot;).build(), callback) { JSONArray(it).mapObjects(User::from) }</span>
+
+    /** POST /posts with a JSON body → the created post (the dummy API answers 201 with id 101) */
+    fun createPost(newPost: NewPost, callback: (ApiResult&lt;Post&gt;) -&gt; Unit) =
+<span class="fc" id="L53">        enqueue(request().post(&quot;posts&quot;, newPost.toJson()).build(), callback) { Post.from(JSONObject(it)) }</span>
+
+    // ---------------------------------------------------------------- core
+
+    /** Synchronous version (worker thread or tests): send → check status → parse. */
+    fun &lt;T&gt; call(request: HttpRequest, parse: (String) -&gt; T): ApiResult&lt;T&gt; {
+<span class="fc" id="L59">        var response: HttpResponse? = null</span>
+<span class="fc" id="L60">        return try {</span>
+<span class="fc" id="L61">            response = http.execute(request)</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (!response.isSuccessful) throw ApiError.Http(response)</span>
+<span class="fc" id="L63">            val value = try {</span>
+<span class="fc" id="L64">                parse(response.body)</span>
+<span class="fc" id="L65">            } catch (e: JSONException) {</span>
+<span class="fc" id="L66">                throw ApiError.Parsing(e, response.body)</span>
+            }
+<span class="fc" id="L68">            ApiResult(value, null, response)</span>
+<span class="fc" id="L69">        } catch (e: ApiError) {</span>
+<span class="fc" id="L70">            ApiResult(null, e, response)</span>
+        }
+    }
+
+    /** Asynchronous version: work on [worker], result on [callbackExecutor]. */
+    fun &lt;T&gt; enqueue(request: HttpRequest, callback: (ApiResult&lt;T&gt;) -&gt; Unit, parse: (String) -&gt; T) {
+<span class="fc" id="L76">        worker.execute {</span>
+<span class="fc" id="L77">            val result = call(request, parse)                  // runs on a background thread</span>
+<span class="fc" id="L78">            callbackExecutor.execute { callback(result) }     // delivered on the main thread in the app</span>
+<span class="fc" id="L79">        }</span>
+<span class="fc" id="L80">    }</span>
+<span class="nc" id="L81">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span>Generated by the Android Gradle plugin 8.5.2</div></body></html>

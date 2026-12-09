@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskflow.data.local.TaskDaoTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:38" hostname="runnervm5g69j" time="1.217">
+  <properties/>
+  <testcase name="priority_isStoredThroughTheTypeConverter" classname="com.example.taskflow.data.local.TaskDaoTest" time="0.115"/>
+  <testcase name="sort_isPendingFirst_thenPriorityHighToLow_thenNewestFirst" classname="com.example.taskflow.data.local.TaskDaoTest" time="0.135"/>
+  <testcase name="insertAll_ignoresRowsWhoseRemoteIdAlreadyExists" classname="com.example.taskflow.data.local.TaskDaoTest" time="0.121"/>
+  <testcase name="localTasksWithoutRemoteId_neverConflict" classname="com.example.taskflow.data.local.TaskDaoTest" time="0.099"/>
+  <testcase name="filter_pending_and_done" classname="com.example.taskflow.data.local.TaskDaoTest" time="0.134"/>
+  <testcase name="observeById_and_pendingCountFlow_updateLive" classname="com.example.taskflow.data.local.TaskDaoTest" time="0.195"/>
+  <testcase name="markDone_and_pendingCounts" classname="com.example.taskflow.data.local.TaskDaoTest" time="0.119"/>
+  <testcase name="search_matchesTitleOrDescription_caseInsensitively" classname="com.example.taskflow.data.local.TaskDaoTest" time="0.157"/>
+  <testcase name="search_and_filter_combine" classname="com.example.taskflow.data.local.TaskDaoTest" time="0.141"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppDatabase_Impl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.taskflow.data.local</a> &gt; <span class="el_source">AppDatabase_Impl.java</span></div><h1>AppDatabase_Impl.java</h1><pre class="source lang-java linenums">package com.example.taskflow.data.local;
+
+import androidx.annotation.NonNull;
+import androidx.room.DatabaseConfiguration;
+import androidx.room.InvalidationTracker;
+import androidx.room.RoomDatabase;
+import androidx.room.RoomOpenHelper;
+import androidx.room.migration.AutoMigrationSpec;
+import androidx.room.migration.Migration;
+import androidx.room.util.DBUtil;
+import androidx.room.util.TableInfo;
+import androidx.sqlite.db.SupportSQLiteDatabase;
+import androidx.sqlite.db.SupportSQLiteOpenHelper;
+import java.lang.Class;
+import java.lang.Override;
+import java.lang.String;
+import java.lang.SuppressWarnings;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javax.annotation.processing.Generated;
+
+@Generated(&quot;androidx.room.RoomProcessor&quot;)
+@SuppressWarnings({&quot;unchecked&quot;, &quot;deprecation&quot;})
+<span class="fc" id="L29">public final class AppDatabase_Impl extends AppDatabase {</span>
+  private volatile TaskDao _taskDao;
+
+  @Override
+  @NonNull
+  protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
+<span class="fc" id="L35">    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(2) {</span>
+      @Override
+      public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
+<span class="fc" id="L38">        db.execSQL(&quot;CREATE TABLE IF NOT EXISTS `tasks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `isDone` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `priority` INTEGER NOT NULL DEFAULT 1, `remoteId` INTEGER)&quot;);</span>
+<span class="fc" id="L39">        db.execSQL(&quot;CREATE UNIQUE INDEX IF NOT EXISTS `index_tasks_remoteId` ON `tasks` (`remoteId`)&quot;);</span>
+<span class="fc" id="L40">        db.execSQL(&quot;CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)&quot;);</span>
+<span class="fc" id="L41">        db.execSQL(&quot;INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '174d9a614957493ace0f226836573dd1')&quot;);</span>
+<span class="fc" id="L42">      }</span>
+
+      @Override
+      public void dropAllTables(@NonNull final SupportSQLiteDatabase db) {
+<span class="nc" id="L46">        db.execSQL(&quot;DROP TABLE IF EXISTS `tasks`&quot;);</span>
+<span class="nc" id="L47">        final List&lt;? extends RoomDatabase.Callback&gt; _callbacks = mCallbacks;</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        if (_callbacks != null) {</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">          for (RoomDatabase.Callback _callback : _callbacks) {</span>
+<span class="nc" id="L50">            _callback.onDestructiveMigration(db);</span>
+<span class="nc" id="L51">          }</span>
+        }
+<span class="nc" id="L53">      }</span>
+
+      @Override
+      public void onCreate(@NonNull final SupportSQLiteDatabase db) {
+<span class="fc" id="L57">        final List&lt;? extends RoomDatabase.Callback&gt; _callbacks = mCallbacks;</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (_callbacks != null) {</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">          for (RoomDatabase.Callback _callback : _callbacks) {</span>
+<span class="nc" id="L60">            _callback.onCreate(db);</span>
+<span class="nc" id="L61">          }</span>
+        }
+<span class="fc" id="L63">      }</span>
+
+      @Override
+      public void onOpen(@NonNull final SupportSQLiteDatabase db) {
+<span class="fc" id="L67">        mDatabase = db;</span>
+<span class="fc" id="L68">        internalInitInvalidationTracker(db);</span>
+<span class="fc" id="L69">        final List&lt;? extends RoomDatabase.Callback&gt; _callbacks = mCallbacks;</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (_callbacks != null) {</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">          for (RoomDatabase.Callback _callback : _callbacks) {</span>
+<span class="nc" id="L72">            _callback.onOpen(db);</span>
+<span class="nc" id="L73">          }</span>
+        }
+<span class="fc" id="L75">      }</span>
+
+      @Override
+      public void onPreMigrate(@NonNull final SupportSQLiteDatabase db) {
+<span class="fc" id="L79">        DBUtil.dropFtsSyncTriggers(db);</span>
+<span class="fc" id="L80">      }</span>
+
+      @Override
+      public void onPostMigrate(@NonNull final SupportSQLiteDatabase db) {
+<span class="fc" id="L84">      }</span>
+
+      @Override
+      @NonNull
+      public RoomOpenHelper.ValidationResult onValidateSchema(
+          @NonNull final SupportSQLiteDatabase db) {
+<span class="fc" id="L90">        final HashMap&lt;String, TableInfo.Column&gt; _columnsTasks = new HashMap&lt;String, TableInfo.Column&gt;(7);</span>
+<span class="fc" id="L91">        _columnsTasks.put(&quot;id&quot;, new TableInfo.Column(&quot;id&quot;, &quot;INTEGER&quot;, true, 1, null, TableInfo.CREATED_FROM_ENTITY));</span>
+<span class="fc" id="L92">        _columnsTasks.put(&quot;title&quot;, new TableInfo.Column(&quot;title&quot;, &quot;TEXT&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY));</span>
+<span class="fc" id="L93">        _columnsTasks.put(&quot;description&quot;, new TableInfo.Column(&quot;description&quot;, &quot;TEXT&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY));</span>
+<span class="fc" id="L94">        _columnsTasks.put(&quot;isDone&quot;, new TableInfo.Column(&quot;isDone&quot;, &quot;INTEGER&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY));</span>
+<span class="fc" id="L95">        _columnsTasks.put(&quot;createdAt&quot;, new TableInfo.Column(&quot;createdAt&quot;, &quot;INTEGER&quot;, true, 0, null, TableInfo.CREATED_FROM_ENTITY));</span>
+<span class="fc" id="L96">        _columnsTasks.put(&quot;priority&quot;, new TableInfo.Column(&quot;priority&quot;, &quot;INTEGER&quot;, true, 0, &quot;1&quot;, TableInfo.CREATED_FROM_ENTITY));</span>
+<span class="fc" id="L97">        _columnsTasks.put(&quot;remoteId&quot;, new TableInfo.Column(&quot;remoteId&quot;, &quot;INTEGER&quot;, false, 0, null, TableInfo.CREATED_FROM_ENTITY));</span>
+<span class="fc" id="L98">        final HashSet&lt;TableInfo.ForeignKey&gt; _foreignKeysTasks = new HashSet&lt;TableInfo.ForeignKey&gt;(0);</span>
+<span class="fc" id="L99">        final HashSet&lt;TableInfo.Index&gt; _indicesTasks = new HashSet&lt;TableInfo.Index&gt;(1);</span>
+<span class="fc" id="L100">        _indicesTasks.add(new TableInfo.Index(&quot;index_tasks_remoteId&quot;, true, Arrays.asList(&quot;remoteId&quot;), Arrays.asList(&quot;ASC&quot;)));</span>
+<span class="fc" id="L101">        final TableInfo _infoTasks = new TableInfo(&quot;tasks&quot;, _columnsTasks, _foreignKeysTasks, _indicesTasks);</span>
+<span class="fc" id="L102">        final TableInfo _existingTasks = TableInfo.read(db, &quot;tasks&quot;);</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (!_infoTasks.equals(_existingTasks)) {</span>
+<span class="nc" id="L104">          return new RoomOpenHelper.ValidationResult(false, &quot;tasks(com.example.taskflow.data.local.Task).\n&quot;</span>
+                  + &quot; Expected:\n&quot; + _infoTasks + &quot;\n&quot;
+                  + &quot; Found:\n&quot; + _existingTasks);
+        }
+<span class="fc" id="L108">        return new RoomOpenHelper.ValidationResult(true, null);</span>
+      }
+    }, &quot;174d9a614957493ace0f226836573dd1&quot;, &quot;e08fe3e383a82a83a4a6952c2d757a34&quot;);
+<span class="fc" id="L111">    final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();</span>
+<span class="fc" id="L112">    final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);</span>
+<span class="fc" id="L113">    return _helper;</span>
+  }
+
+  @Override
+  @NonNull
+  protected InvalidationTracker createInvalidationTracker() {
+<span class="fc" id="L119">    final HashMap&lt;String, String&gt; _shadowTablesMap = new HashMap&lt;String, String&gt;(0);</span>
+<span class="fc" id="L120">    final HashMap&lt;String, Set&lt;String&gt;&gt; _viewTables = new HashMap&lt;String, Set&lt;String&gt;&gt;(0);</span>
+<span class="fc" id="L121">    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, &quot;tasks&quot;);</span>
+  }
+
+  @Override
+  public void clearAllTables() {
+<span class="nc" id="L126">    super.assertNotMainThread();</span>
+<span class="nc" id="L127">    final SupportSQLiteDatabase _db = super.getOpenHelper().getWritableDatabase();</span>
+    try {
+<span class="nc" id="L129">      super.beginTransaction();</span>
+<span class="nc" id="L130">      _db.execSQL(&quot;DELETE FROM `tasks`&quot;);</span>
+<span class="nc" id="L131">      super.setTransactionSuccessful();</span>
+    } finally {
+<span class="nc" id="L133">      super.endTransaction();</span>
+<span class="nc" id="L134">      _db.query(&quot;PRAGMA wal_checkpoint(FULL)&quot;).close();</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">      if (!_db.inTransaction()) {</span>
+<span class="nc" id="L136">        _db.execSQL(&quot;VACUUM&quot;);</span>
+      }
+    }
+<span class="nc" id="L139">  }</span>
+
+  @Override
+  @NonNull
+  protected Map&lt;Class&lt;?&gt;, List&lt;Class&lt;?&gt;&gt;&gt; getRequiredTypeConverters() {
+<span class="fc" id="L144">    final HashMap&lt;Class&lt;?&gt;, List&lt;Class&lt;?&gt;&gt;&gt; _typeConvertersMap = new HashMap&lt;Class&lt;?&gt;, List&lt;Class&lt;?&gt;&gt;&gt;();</span>
+<span class="fc" id="L145">    _typeConvertersMap.put(TaskDao.class, TaskDao_Impl.getRequiredConverters());</span>
+<span class="fc" id="L146">    return _typeConvertersMap;</span>
+  }
+
+  @Override
+  @NonNull
+  public Set&lt;Class&lt;? extends AutoMigrationSpec&gt;&gt; getRequiredAutoMigrationSpecs() {
+<span class="fc" id="L152">    final HashSet&lt;Class&lt;? extends AutoMigrationSpec&gt;&gt; _autoMigrationSpecsSet = new HashSet&lt;Class&lt;? extends AutoMigrationSpec&gt;&gt;();</span>
+<span class="fc" id="L153">    return _autoMigrationSpecsSet;</span>
+  }
+
+  @Override
+  @NonNull
+  public List&lt;Migration&gt; getAutoMigrations(
+      @NonNull final Map&lt;Class&lt;? extends AutoMigrationSpec&gt;, AutoMigrationSpec&gt; autoMigrationSpecs) {
+<span class="fc" id="L160">    final List&lt;Migration&gt; _autoMigrations = new ArrayList&lt;Migration&gt;();</span>
+<span class="fc" id="L161">    return _autoMigrations;</span>
+  }
+
+  @Override
+  public TaskDao taskDao() {
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">    if (_taskDao != null) {</span>
+<span class="nc" id="L167">      return _taskDao;</span>
+    } else {
+<span class="fc" id="L169">      synchronized(this) {</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">        if(_taskDao == null) {</span>
+<span class="fc" id="L171">          _taskDao = new TaskDao_Impl(this);</span>
+        }
+<span class="fc" id="L173">        return _taskDao;</span>
+      }
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span>Generated by the Android Gradle plugin 8.5.2</div></body></html>

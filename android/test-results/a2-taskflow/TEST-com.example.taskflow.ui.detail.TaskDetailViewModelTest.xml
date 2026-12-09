@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskflow.ui.detail.TaskDetailViewModelTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:40" hostname="runnervm5g69j" time="1.209">
+  <properties/>
+  <testcase name="save_newTask_trimsFields_andCloses" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.148"/>
+  <testcase name="delete_existing_closes_butNewTaskCannotBeDeleted" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.099"/>
+  <testcase name="focusState_isExposedFromTheSharedTimer" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.135"/>
+  <testcase name="startFocus_onlyForSavedTasks" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.086"/>
+  <testcase name="editingExisting_keepsId_createdAt_andRemoteId" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.073"/>
+  <testcase name="existingTask_isLoadedFromTheRepository" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.086"/>
+  <testcase name="share_buildsTextWithDeepLink" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.114"/>
+  <testcase name="newTask_startsEmpty" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.087"/>
+  <testcase name="doneTickedByTheFocusService_appearsLive" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.095"/>
+  <testcase name="taskDeletedElsewhere_closesTheScreen" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.08"/>
+  <testcase name="firstEdit_snapshotsAllFieldsIntoSavedState" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.07"/>
+  <testcase name="save_blankTitle_showsError_andSavesNothing" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.068"/>
+  <testcase name="draft_survivesProcessDeath_andIsNotOverwrittenByTheDatabase" classname="com.example.taskflow.ui.detail.TaskDetailViewModelTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

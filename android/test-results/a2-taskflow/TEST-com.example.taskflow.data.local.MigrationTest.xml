@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskflow.data.local.MigrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:37" hostname="runnervm5g69j" time="0.952">
+  <properties/>
+  <testcase name="withoutTheMigration_openingFails_insteadOfLosingData" classname="com.example.taskflow.data.local.MigrationTest" time="0.709"/>
+  <testcase name="migration1to2_keepsRows_andAddsDefaults" classname="com.example.taskflow.data.local.MigrationTest" time="0.243"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

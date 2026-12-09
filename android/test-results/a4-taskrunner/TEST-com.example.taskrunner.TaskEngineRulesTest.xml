@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskrunner.TaskEngineRulesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:52" hostname="runnervm5g69j" time="1.788">
+  <properties/>
+  <testcase name="failure_cancelsEverySiblingStillRunning_andReportsTheError" classname="com.example.taskrunner.TaskEngineRulesTest" time="1.45"/>
+  <testcase name="timeout900ms_finishesTheTwoShortTasks_andCancelsTheRest" classname="com.example.taskrunner.TaskEngineRulesTest" time="0.044"/>
+  <testcase name="catalogue_constants" classname="com.example.taskrunner.TaskEngineRulesTest" time="0.014"/>
+  <testcase name="speedup_isSumDividedByTotal_andZeroSafe" classname="com.example.taskrunner.TaskEngineRulesTest" time="0.004"/>
+  <testcase name="race_lockedCounterIsExact_unlockedNeverExceedsExpected" classname="com.example.taskrunner.TaskEngineRulesTest" time="0.184"/>
+  <testcase name="coroutines_allFourTasksFinish" classname="com.example.taskrunner.TaskEngineRulesTest" time="0.049"/>
+  <testcase name="dependencies_runAllSevenTasks_andBuildRunsLast" classname="com.example.taskrunner.TaskEngineRulesTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

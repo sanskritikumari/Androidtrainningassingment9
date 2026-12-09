@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskDao_Impl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.taskflow.data.local</a> &gt; <span class="el_source">TaskDao_Impl.java</span></div><h1>TaskDao_Impl.java</h1><pre class="source lang-java linenums">package com.example.taskflow.data.local;
+
+import android.database.Cursor;
+import android.os.CancellationSignal;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.room.CoroutinesRoom;
+import androidx.room.EntityDeletionOrUpdateAdapter;
+import androidx.room.EntityInsertionAdapter;
+import androidx.room.RoomDatabase;
+import androidx.room.RoomSQLiteQuery;
+import androidx.room.SharedSQLiteStatement;
+import androidx.room.util.CursorUtil;
+import androidx.room.util.DBUtil;
+import androidx.sqlite.db.SupportSQLiteStatement;
+import java.lang.Class;
+import java.lang.Exception;
+import java.lang.Integer;
+import java.lang.Long;
+import java.lang.Object;
+import java.lang.Override;
+import java.lang.String;
+import java.lang.SuppressWarnings;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.Callable;
+import javax.annotation.processing.Generated;
+import kotlin.Unit;
+import kotlin.coroutines.Continuation;
+import kotlinx.coroutines.flow.Flow;
+
+@Generated(&quot;androidx.room.RoomProcessor&quot;)
+@SuppressWarnings({&quot;unchecked&quot;, &quot;deprecation&quot;})
+public final class TaskDao_Impl implements TaskDao {
+  private final RoomDatabase __db;
+
+  private final EntityInsertionAdapter&lt;Task&gt; __insertionAdapterOfTask;
+
+<span class="fc" id="L40">  private final Converters __converters = new Converters();</span>
+
+  private final EntityInsertionAdapter&lt;Task&gt; __insertionAdapterOfTask_1;
+
+  private final EntityDeletionOrUpdateAdapter&lt;Task&gt; __deletionAdapterOfTask;
+
+  private final EntityDeletionOrUpdateAdapter&lt;Task&gt; __updateAdapterOfTask;
+
+  private final SharedSQLiteStatement __preparedStmtOfMarkDone;
+
+<span class="fc" id="L50">  public TaskDao_Impl(@NonNull final RoomDatabase __db) {</span>
+<span class="fc" id="L51">    this.__db = __db;</span>
+<span class="fc" id="L52">    this.__insertionAdapterOfTask = new EntityInsertionAdapter&lt;Task&gt;(__db) {</span>
+      @Override
+      @NonNull
+      protected String createQuery() {
+<span class="fc" id="L56">        return &quot;INSERT OR ABORT INTO `tasks` (`id`,`title`,`description`,`isDone`,`createdAt`,`priority`,`remoteId`) VALUES (nullif(?, 0),?,?,?,?,?,?)&quot;;</span>
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final Task entity) {
+<span class="fc" id="L62">        statement.bindLong(1, entity.getId());</span>
+<span class="fc" id="L63">        statement.bindString(2, entity.getTitle());</span>
+<span class="fc" id="L64">        statement.bindString(3, entity.getDescription());</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        final int _tmp = entity.isDone() ? 1 : 0;</span>
+<span class="fc" id="L66">        statement.bindLong(4, _tmp);</span>
+<span class="fc" id="L67">        statement.bindLong(5, entity.getCreatedAt());</span>
+<span class="fc" id="L68">        final int _tmp_1 = __converters.fromPriority(entity.getPriority());</span>
+<span class="fc" id="L69">        statement.bindLong(6, _tmp_1);</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (entity.getRemoteId() == null) {</span>
+<span class="fc" id="L71">          statement.bindNull(7);</span>
+        } else {
+<span class="nc" id="L73">          statement.bindLong(7, entity.getRemoteId());</span>
+        }
+<span class="fc" id="L75">      }</span>
+    };
+<span class="fc" id="L77">    this.__insertionAdapterOfTask_1 = new EntityInsertionAdapter&lt;Task&gt;(__db) {</span>
+      @Override
+      @NonNull
+      protected String createQuery() {
+<span class="fc" id="L81">        return &quot;INSERT OR IGNORE INTO `tasks` (`id`,`title`,`description`,`isDone`,`createdAt`,`priority`,`remoteId`) VALUES (nullif(?, 0),?,?,?,?,?,?)&quot;;</span>
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final Task entity) {
+<span class="fc" id="L87">        statement.bindLong(1, entity.getId());</span>
+<span class="fc" id="L88">        statement.bindString(2, entity.getTitle());</span>
+<span class="fc" id="L89">        statement.bindString(3, entity.getDescription());</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        final int _tmp = entity.isDone() ? 1 : 0;</span>
+<span class="fc" id="L91">        statement.bindLong(4, _tmp);</span>
+<span class="fc" id="L92">        statement.bindLong(5, entity.getCreatedAt());</span>
+<span class="fc" id="L93">        final int _tmp_1 = __converters.fromPriority(entity.getPriority());</span>
+<span class="fc" id="L94">        statement.bindLong(6, _tmp_1);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (entity.getRemoteId() == null) {</span>
+<span class="fc" id="L96">          statement.bindNull(7);</span>
+        } else {
+<span class="fc" id="L98">          statement.bindLong(7, entity.getRemoteId());</span>
+        }
+<span class="fc" id="L100">      }</span>
+    };
+<span class="fc" id="L102">    this.__deletionAdapterOfTask = new EntityDeletionOrUpdateAdapter&lt;Task&gt;(__db) {</span>
+      @Override
+      @NonNull
+      protected String createQuery() {
+<span class="fc" id="L106">        return &quot;DELETE FROM `tasks` WHERE `id` = ?&quot;;</span>
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final Task entity) {
+<span class="fc" id="L112">        statement.bindLong(1, entity.getId());</span>
+<span class="fc" id="L113">      }</span>
+    };
+<span class="fc" id="L115">    this.__updateAdapterOfTask = new EntityDeletionOrUpdateAdapter&lt;Task&gt;(__db) {</span>
+      @Override
+      @NonNull
+      protected String createQuery() {
+<span class="fc" id="L119">        return &quot;UPDATE OR ABORT `tasks` SET `id` = ?,`title` = ?,`description` = ?,`isDone` = ?,`createdAt` = ?,`priority` = ?,`remoteId` = ? WHERE `id` = ?&quot;;</span>
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final Task entity) {
+<span class="fc" id="L125">        statement.bindLong(1, entity.getId());</span>
+<span class="fc" id="L126">        statement.bindString(2, entity.getTitle());</span>
+<span class="fc" id="L127">        statement.bindString(3, entity.getDescription());</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        final int _tmp = entity.isDone() ? 1 : 0;</span>
+<span class="fc" id="L129">        statement.bindLong(4, _tmp);</span>
+<span class="fc" id="L130">        statement.bindLong(5, entity.getCreatedAt());</span>
+<span class="fc" id="L131">        final int _tmp_1 = __converters.fromPriority(entity.getPriority());</span>
+<span class="fc" id="L132">        statement.bindLong(6, _tmp_1);</span>
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">        if (entity.getRemoteId() == null) {</span>
+<span class="fc" id="L134">          statement.bindNull(7);</span>
+        } else {
+<span class="nc" id="L136">          statement.bindLong(7, entity.getRemoteId());</span>
+        }
+<span class="fc" id="L138">        statement.bindLong(8, entity.getId());</span>
+<span class="fc" id="L139">      }</span>
+    };
+<span class="fc" id="L141">    this.__preparedStmtOfMarkDone = new SharedSQLiteStatement(__db) {</span>
+      @Override
+      @NonNull
+      public String createQuery() {
+<span class="fc" id="L145">        final String _query = &quot;UPDATE tasks SET isDone = 1 WHERE id = ?&quot;;</span>
+<span class="fc" id="L146">        return _query;</span>
+      }
+    };
+<span class="fc" id="L149">  }</span>
+
+  @Override
+  public Object insert(final Task task, final Continuation&lt;? super Long&gt; $completion) {
+<span class="fc" id="L153">    return CoroutinesRoom.execute(__db, true, new Callable&lt;Long&gt;() {</span>
+      @Override
+      @NonNull
+      public Long call() throws Exception {
+<span class="fc" id="L157">        __db.beginTransaction();</span>
+        try {
+<span class="fc" id="L159">          final Long _result = __insertionAdapterOfTask.insertAndReturnId(task);</span>
+<span class="fc" id="L160">          __db.setTransactionSuccessful();</span>
+<span class="fc" id="L161">          return _result;</span>
+        } finally {
+<span class="fc" id="L163">          __db.endTransaction();</span>
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object insertAll(final List&lt;Task&gt; tasks,
+      final Continuation&lt;? super List&lt;Long&gt;&gt; $completion) {
+<span class="fc" id="L172">    return CoroutinesRoom.execute(__db, true, new Callable&lt;List&lt;Long&gt;&gt;() {</span>
+      @Override
+      @NonNull
+      public List&lt;Long&gt; call() throws Exception {
+<span class="fc" id="L176">        __db.beginTransaction();</span>
+        try {
+<span class="fc" id="L178">          final List&lt;Long&gt; _result = __insertionAdapterOfTask_1.insertAndReturnIdsList(tasks);</span>
+<span class="fc" id="L179">          __db.setTransactionSuccessful();</span>
+<span class="fc" id="L180">          return _result;</span>
+        } finally {
+<span class="fc" id="L182">          __db.endTransaction();</span>
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object delete(final Task task, final Continuation&lt;? super Unit&gt; $completion) {
+<span class="fc" id="L190">    return CoroutinesRoom.execute(__db, true, new Callable&lt;Unit&gt;() {</span>
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+<span class="fc" id="L194">        __db.beginTransaction();</span>
+        try {
+<span class="fc" id="L196">          __deletionAdapterOfTask.handle(task);</span>
+<span class="fc" id="L197">          __db.setTransactionSuccessful();</span>
+<span class="fc" id="L198">          return Unit.INSTANCE;</span>
+        } finally {
+<span class="fc" id="L200">          __db.endTransaction();</span>
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object update(final Task task, final Continuation&lt;? super Unit&gt; $completion) {
+<span class="fc" id="L208">    return CoroutinesRoom.execute(__db, true, new Callable&lt;Unit&gt;() {</span>
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+<span class="fc" id="L212">        __db.beginTransaction();</span>
+        try {
+<span class="fc" id="L214">          __updateAdapterOfTask.handle(task);</span>
+<span class="fc" id="L215">          __db.setTransactionSuccessful();</span>
+<span class="fc" id="L216">          return Unit.INSTANCE;</span>
+        } finally {
+<span class="fc" id="L218">          __db.endTransaction();</span>
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object markDone(final long id, final Continuation&lt;? super Unit&gt; $completion) {
+<span class="fc" id="L226">    return CoroutinesRoom.execute(__db, true, new Callable&lt;Unit&gt;() {</span>
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+<span class="fc" id="L230">        final SupportSQLiteStatement _stmt = __preparedStmtOfMarkDone.acquire();</span>
+<span class="fc" id="L231">        int _argIndex = 1;</span>
+<span class="fc" id="L232">        _stmt.bindLong(_argIndex, id);</span>
+        try {
+<span class="fc" id="L234">          __db.beginTransaction();</span>
+          try {
+<span class="fc" id="L236">            _stmt.executeUpdateDelete();</span>
+<span class="fc" id="L237">            __db.setTransactionSuccessful();</span>
+<span class="fc" id="L238">            return Unit.INSTANCE;</span>
+          } finally {
+<span class="fc" id="L240">            __db.endTransaction();</span>
+          }
+        } finally {
+<span class="fc" id="L243">          __preparedStmtOfMarkDone.release(_stmt);</span>
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Flow&lt;List&lt;Task&gt;&gt; observe(final String query, final int filter) {
+<span class="fc" id="L251">    final String _sql = &quot;\n&quot;</span>
+            + &quot;        SELECT * FROM tasks\n&quot;
+            + &quot;        WHERE (title LIKE '%' || ? || '%' OR description LIKE '%' || ? || '%')\n&quot;
+            + &quot;          AND (? = 0 OR (? = 1 AND isDone = 0) OR (? = 2 AND isDone = 1))\n&quot;
+            + &quot;        ORDER BY isDone ASC, priority DESC, createdAt DESC\n&quot;
+            + &quot;        &quot;;
+<span class="fc" id="L257">    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 5);</span>
+<span class="fc" id="L258">    int _argIndex = 1;</span>
+<span class="fc" id="L259">    _statement.bindString(_argIndex, query);</span>
+<span class="fc" id="L260">    _argIndex = 2;</span>
+<span class="fc" id="L261">    _statement.bindString(_argIndex, query);</span>
+<span class="fc" id="L262">    _argIndex = 3;</span>
+<span class="fc" id="L263">    _statement.bindLong(_argIndex, filter);</span>
+<span class="fc" id="L264">    _argIndex = 4;</span>
+<span class="fc" id="L265">    _statement.bindLong(_argIndex, filter);</span>
+<span class="fc" id="L266">    _argIndex = 5;</span>
+<span class="fc" id="L267">    _statement.bindLong(_argIndex, filter);</span>
+<span class="fc" id="L268">    return CoroutinesRoom.createFlow(__db, false, new String[] {&quot;tasks&quot;}, new Callable&lt;List&lt;Task&gt;&gt;() {</span>
+      @Override
+      @NonNull
+      public List&lt;Task&gt; call() throws Exception {
+<span class="fc" id="L272">        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);</span>
+        try {
+<span class="fc" id="L274">          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;id&quot;);</span>
+<span class="fc" id="L275">          final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;title&quot;);</span>
+<span class="fc" id="L276">          final int _cursorIndexOfDescription = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;description&quot;);</span>
+<span class="fc" id="L277">          final int _cursorIndexOfIsDone = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;isDone&quot;);</span>
+<span class="fc" id="L278">          final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;createdAt&quot;);</span>
+<span class="fc" id="L279">          final int _cursorIndexOfPriority = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;priority&quot;);</span>
+<span class="fc" id="L280">          final int _cursorIndexOfRemoteId = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;remoteId&quot;);</span>
+<span class="fc" id="L281">          final List&lt;Task&gt; _result = new ArrayList&lt;Task&gt;(_cursor.getCount());</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">          while (_cursor.moveToNext()) {</span>
+            final Task _item;
+            final long _tmpId;
+<span class="fc" id="L285">            _tmpId = _cursor.getLong(_cursorIndexOfId);</span>
+            final String _tmpTitle;
+<span class="fc" id="L287">            _tmpTitle = _cursor.getString(_cursorIndexOfTitle);</span>
+            final String _tmpDescription;
+<span class="fc" id="L289">            _tmpDescription = _cursor.getString(_cursorIndexOfDescription);</span>
+            final boolean _tmpIsDone;
+            final int _tmp;
+<span class="fc" id="L292">            _tmp = _cursor.getInt(_cursorIndexOfIsDone);</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">            _tmpIsDone = _tmp != 0;</span>
+            final long _tmpCreatedAt;
+<span class="fc" id="L295">            _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);</span>
+            final Priority _tmpPriority;
+            final int _tmp_1;
+<span class="fc" id="L298">            _tmp_1 = _cursor.getInt(_cursorIndexOfPriority);</span>
+<span class="fc" id="L299">            _tmpPriority = __converters.toPriority(_tmp_1);</span>
+            final Long _tmpRemoteId;
+<span class="fc bfc" id="L301" title="All 2 branches covered.">            if (_cursor.isNull(_cursorIndexOfRemoteId)) {</span>
+<span class="fc" id="L302">              _tmpRemoteId = null;</span>
+            } else {
+<span class="fc" id="L304">              _tmpRemoteId = _cursor.getLong(_cursorIndexOfRemoteId);</span>
+            }
+<span class="fc" id="L306">            _item = new Task(_tmpId,_tmpTitle,_tmpDescription,_tmpIsDone,_tmpCreatedAt,_tmpPriority,_tmpRemoteId);</span>
+<span class="fc" id="L307">            _result.add(_item);</span>
+<span class="fc" id="L308">          }</span>
+<span class="fc" id="L309">          return _result;</span>
+        } finally {
+<span class="fc" id="L311">          _cursor.close();</span>
+        }
+      }
+
+      @Override
+      protected void finalize() {
+<span class="fc" id="L317">        _statement.release();</span>
+<span class="fc" id="L318">      }</span>
+    });
+  }
+
+  @Override
+  public Flow&lt;Task&gt; observeById(final long id) {
+<span class="fc" id="L324">    final String _sql = &quot;SELECT * FROM tasks WHERE id = ?&quot;;</span>
+<span class="fc" id="L325">    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);</span>
+<span class="fc" id="L326">    int _argIndex = 1;</span>
+<span class="fc" id="L327">    _statement.bindLong(_argIndex, id);</span>
+<span class="fc" id="L328">    return CoroutinesRoom.createFlow(__db, false, new String[] {&quot;tasks&quot;}, new Callable&lt;Task&gt;() {</span>
+      @Override
+      @Nullable
+      public Task call() throws Exception {
+<span class="fc" id="L332">        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);</span>
+        try {
+<span class="fc" id="L334">          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;id&quot;);</span>
+<span class="fc" id="L335">          final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;title&quot;);</span>
+<span class="fc" id="L336">          final int _cursorIndexOfDescription = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;description&quot;);</span>
+<span class="fc" id="L337">          final int _cursorIndexOfIsDone = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;isDone&quot;);</span>
+<span class="fc" id="L338">          final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;createdAt&quot;);</span>
+<span class="fc" id="L339">          final int _cursorIndexOfPriority = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;priority&quot;);</span>
+<span class="fc" id="L340">          final int _cursorIndexOfRemoteId = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;remoteId&quot;);</span>
+          final Task _result;
+<span class="fc bfc" id="L342" title="All 2 branches covered.">          if (_cursor.moveToFirst()) {</span>
+            final long _tmpId;
+<span class="fc" id="L344">            _tmpId = _cursor.getLong(_cursorIndexOfId);</span>
+            final String _tmpTitle;
+<span class="fc" id="L346">            _tmpTitle = _cursor.getString(_cursorIndexOfTitle);</span>
+            final String _tmpDescription;
+<span class="fc" id="L348">            _tmpDescription = _cursor.getString(_cursorIndexOfDescription);</span>
+            final boolean _tmpIsDone;
+            final int _tmp;
+<span class="fc" id="L351">            _tmp = _cursor.getInt(_cursorIndexOfIsDone);</span>
+<span class="pc bpc" id="L352" title="1 of 2 branches missed.">            _tmpIsDone = _tmp != 0;</span>
+            final long _tmpCreatedAt;
+<span class="fc" id="L354">            _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);</span>
+            final Priority _tmpPriority;
+            final int _tmp_1;
+<span class="fc" id="L357">            _tmp_1 = _cursor.getInt(_cursorIndexOfPriority);</span>
+<span class="fc" id="L358">            _tmpPriority = __converters.toPriority(_tmp_1);</span>
+            final Long _tmpRemoteId;
+<span class="pc bpc" id="L360" title="1 of 2 branches missed.">            if (_cursor.isNull(_cursorIndexOfRemoteId)) {</span>
+<span class="fc" id="L361">              _tmpRemoteId = null;</span>
+            } else {
+<span class="nc" id="L363">              _tmpRemoteId = _cursor.getLong(_cursorIndexOfRemoteId);</span>
+            }
+<span class="fc" id="L365">            _result = new Task(_tmpId,_tmpTitle,_tmpDescription,_tmpIsDone,_tmpCreatedAt,_tmpPriority,_tmpRemoteId);</span>
+<span class="fc" id="L366">          } else {</span>
+<span class="fc" id="L367">            _result = null;</span>
+          }
+<span class="fc" id="L369">          return _result;</span>
+        } finally {
+<span class="fc" id="L371">          _cursor.close();</span>
+        }
+      }
+
+      @Override
+      protected void finalize() {
+<span class="fc" id="L377">        _statement.release();</span>
+<span class="fc" id="L378">      }</span>
+    });
+  }
+
+  @Override
+  public Object getById(final long id, final Continuation&lt;? super Task&gt; $completion) {
+<span class="fc" id="L384">    final String _sql = &quot;SELECT * FROM tasks WHERE id = ?&quot;;</span>
+<span class="fc" id="L385">    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);</span>
+<span class="fc" id="L386">    int _argIndex = 1;</span>
+<span class="fc" id="L387">    _statement.bindLong(_argIndex, id);</span>
+<span class="fc" id="L388">    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();</span>
+<span class="fc" id="L389">    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable&lt;Task&gt;() {</span>
+      @Override
+      @Nullable
+      public Task call() throws Exception {
+<span class="fc" id="L393">        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);</span>
+        try {
+<span class="fc" id="L395">          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;id&quot;);</span>
+<span class="fc" id="L396">          final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;title&quot;);</span>
+<span class="fc" id="L397">          final int _cursorIndexOfDescription = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;description&quot;);</span>
+<span class="fc" id="L398">          final int _cursorIndexOfIsDone = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;isDone&quot;);</span>
+<span class="fc" id="L399">          final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;createdAt&quot;);</span>
+<span class="fc" id="L400">          final int _cursorIndexOfPriority = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;priority&quot;);</span>
+<span class="fc" id="L401">          final int _cursorIndexOfRemoteId = CursorUtil.getColumnIndexOrThrow(_cursor, &quot;remoteId&quot;);</span>
+          final Task _result;
+<span class="fc bfc" id="L403" title="All 2 branches covered.">          if (_cursor.moveToFirst()) {</span>
+            final long _tmpId;
+<span class="fc" id="L405">            _tmpId = _cursor.getLong(_cursorIndexOfId);</span>
+            final String _tmpTitle;
+<span class="fc" id="L407">            _tmpTitle = _cursor.getString(_cursorIndexOfTitle);</span>
+            final String _tmpDescription;
+<span class="fc" id="L409">            _tmpDescription = _cursor.getString(_cursorIndexOfDescription);</span>
+            final boolean _tmpIsDone;
+            final int _tmp;
+<span class="fc" id="L412">            _tmp = _cursor.getInt(_cursorIndexOfIsDone);</span>
+<span class="fc bfc" id="L413" title="All 2 branches covered.">            _tmpIsDone = _tmp != 0;</span>
+            final long _tmpCreatedAt;
+<span class="fc" id="L415">            _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);</span>
+            final Priority _tmpPriority;
+            final int _tmp_1;
+<span class="fc" id="L418">            _tmp_1 = _cursor.getInt(_cursorIndexOfPriority);</span>
+<span class="fc" id="L419">            _tmpPriority = __converters.toPriority(_tmp_1);</span>
+            final Long _tmpRemoteId;
+<span class="pc bpc" id="L421" title="1 of 2 branches missed.">            if (_cursor.isNull(_cursorIndexOfRemoteId)) {</span>
+<span class="fc" id="L422">              _tmpRemoteId = null;</span>
+            } else {
+<span class="nc" id="L424">              _tmpRemoteId = _cursor.getLong(_cursorIndexOfRemoteId);</span>
+            }
+<span class="fc" id="L426">            _result = new Task(_tmpId,_tmpTitle,_tmpDescription,_tmpIsDone,_tmpCreatedAt,_tmpPriority,_tmpRemoteId);</span>
+<span class="fc" id="L427">          } else {</span>
+<span class="fc" id="L428">            _result = null;</span>
+          }
+<span class="fc" id="L430">          return _result;</span>
+        } finally {
+<span class="fc" id="L432">          _cursor.close();</span>
+<span class="fc" id="L433">          _statement.release();</span>
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Flow&lt;Integer&gt; observePendingCount() {
+<span class="fc" id="L441">    final String _sql = &quot;SELECT COUNT(*) FROM tasks WHERE isDone = 0&quot;;</span>
+<span class="fc" id="L442">    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);</span>
+<span class="fc" id="L443">    return CoroutinesRoom.createFlow(__db, false, new String[] {&quot;tasks&quot;}, new Callable&lt;Integer&gt;() {</span>
+      @Override
+      @NonNull
+      public Integer call() throws Exception {
+<span class="fc" id="L447">        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);</span>
+        try {
+          final Integer _result;
+<span class="pc bpc" id="L450" title="1 of 2 branches missed.">          if (_cursor.moveToFirst()) {</span>
+            final int _tmp;
+<span class="fc" id="L452">            _tmp = _cursor.getInt(0);</span>
+<span class="fc" id="L453">            _result = _tmp;</span>
+<span class="fc" id="L454">          } else {</span>
+<span class="nc" id="L455">            _result = 0;</span>
+          }
+<span class="fc" id="L457">          return _result;</span>
+        } finally {
+<span class="fc" id="L459">          _cursor.close();</span>
+        }
+      }
+
+      @Override
+      protected void finalize() {
+<span class="fc" id="L465">        _statement.release();</span>
+<span class="fc" id="L466">      }</span>
+    });
+  }
+
+  @Override
+  public Object pendingCount(final Continuation&lt;? super Integer&gt; $completion) {
+<span class="fc" id="L472">    final String _sql = &quot;SELECT COUNT(*) FROM tasks WHERE isDone = 0&quot;;</span>
+<span class="fc" id="L473">    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);</span>
+<span class="fc" id="L474">    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();</span>
+<span class="fc" id="L475">    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable&lt;Integer&gt;() {</span>
+      @Override
+      @NonNull
+      public Integer call() throws Exception {
+<span class="fc" id="L479">        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);</span>
+        try {
+          final Integer _result;
+<span class="pc bpc" id="L482" title="1 of 2 branches missed.">          if (_cursor.moveToFirst()) {</span>
+            final int _tmp;
+<span class="fc" id="L484">            _tmp = _cursor.getInt(0);</span>
+<span class="fc" id="L485">            _result = _tmp;</span>
+<span class="fc" id="L486">          } else {</span>
+<span class="nc" id="L487">            _result = 0;</span>
+          }
+<span class="fc" id="L489">          return _result;</span>
+        } finally {
+<span class="fc" id="L491">          _cursor.close();</span>
+<span class="fc" id="L492">          _statement.release();</span>
+        }
+      }
+    }, $completion);
+  }
+
+  @NonNull
+  public static List&lt;Class&lt;?&gt;&gt; getRequiredConverters() {
+<span class="fc" id="L500">    return Collections.emptyList();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span>Generated by the Android Gradle plugin 8.5.2</div></body></html>

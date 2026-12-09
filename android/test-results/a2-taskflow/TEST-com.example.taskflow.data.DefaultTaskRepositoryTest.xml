@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskflow.data.DefaultTaskRepositoryTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:10" hostname="runnervm5g69j" time="25.567">
+  <properties/>
+  <testcase name="import_isIdempotent_secondRunAddsNothing" classname="com.example.taskflow.data.DefaultTaskRepositoryTest" time="24.312"/>
+  <testcase name="save_insertsNew_andUpdatesExisting" classname="com.example.taskflow.data.DefaultTaskRepositoryTest" time="0.281"/>
+  <testcase name="import_passesTheLimitToTheApi" classname="com.example.taskflow.data.DefaultTaskRepositoryTest" time="0.232"/>
+  <testcase name="observeTasks_passesFilterAndQueryToTheDao" classname="com.example.taskflow.data.DefaultTaskRepositoryTest" time="0.269"/>
+  <testcase name="import_neverSwallowsCancellation" classname="com.example.taskflow.data.DefaultTaskRepositoryTest" time="0.097"/>
+  <testcase name="import_networkError_becomesFailure_andWritesNothing" classname="com.example.taskflow.data.DefaultTaskRepositoryTest" time="0.128"/>
+  <testcase name="import_mapsEveryFieldOfTheDto" classname="com.example.taskflow.data.DefaultTaskRepositoryTest" time="0.109"/>
+  <testcase name="toggleDone_markDone_delete_restore" classname="com.example.taskflow.data.DefaultTaskRepositoryTest" time="0.136"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

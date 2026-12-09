@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.lifecycledemo.LifecycleLogTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:47" hostname="runnervm5g69j" time="1.348">
+  <properties/>
+  <testcase name="screenRefresh_isCoalescedAndDelayed250ms" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.162"/>
+  <testcase name="line_usesTheSharedAndroidIosFormat" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.076"/>
+  <testcase name="clearScreen_emptiesTheList_butKeepsTheFile" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.183"/>
+  <testcase name="everyEntry_isAppendedToTheTraceFile" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.077"/>
+  <testcase name="log_recordsEntriesInExecutionOrder_withIncreasingSeq" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.206"/>
+  <testcase name="resetCycle_onlyAffectsThatSource" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.09"/>
+  <testcase name="init_writesEntriesLoggedBeforeIt" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.079"/>
+  <testcase name="job_and_mark_useTheirOwnLayers" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.077"/>
+  <testcase name="concurrentLogging_losesNothing" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.215"/>
+  <testcase name="dump_joinsLinesWithNewlines" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.118"/>
+  <testcase name="logOnce_dropsRepeats_untilTheCycleIsReset" classname="com.example.lifecycledemo.LifecycleLogTest" time="0.061"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

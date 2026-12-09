@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.jetpackshop.data.ShopStateTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:54:14" hostname="runnervm5g69j" time="0.064">
+  <properties/>
+  <testcase name="emptyCart" classname="com.example.jetpackshop.data.ShopStateTest" time="0.003"/>
+  <testcase name="money_dependsOnTheDeviceLocale" classname="com.example.jetpackshop.data.ShopStateTest" time="0.055"/>
+  <testcase name="order_total_isTheSumOfItsLines" classname="com.example.jetpackshop.data.ShopStateTest" time="0.0"/>
+  <testcase name="money_convertsToRupees_withTwoDecimals" classname="com.example.jetpackshop.data.ShopStateTest" time="0.0"/>
+  <testcase name="unknownItemId_throws" classname="com.example.jetpackshop.data.ShopStateTest" time="0.003"/>
+  <testcase name="unknownCategory_throws" classname="com.example.jetpackshop.data.ShopStateTest" time="0.0"/>
+  <testcase name="catalogue_isConsistent" classname="com.example.jetpackshop.data.ShopStateTest" time="0.001"/>
+  <testcase name="cartLines_areSortedById_andTotalsAreComputed" classname="com.example.jetpackshop.data.ShopStateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

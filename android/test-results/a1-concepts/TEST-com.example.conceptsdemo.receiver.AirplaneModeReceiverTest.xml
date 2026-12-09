@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.conceptsdemo.receiver.AirplaneModeReceiverTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:24" hostname="runnervm5g69j" time="0.25">
+  <properties/>
+  <testcase name="otherBroadcasts_areIgnored" classname="com.example.conceptsdemo.receiver.AirplaneModeReceiverTest" time="0.071"/>
+  <testcase name="missingExtra_meansOff" classname="com.example.conceptsdemo.receiver.AirplaneModeReceiverTest" time="0.064"/>
+  <testcase name="airplaneModeOn_and_off_areReported" classname="com.example.conceptsdemo.receiver.AirplaneModeReceiverTest" time="0.114"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

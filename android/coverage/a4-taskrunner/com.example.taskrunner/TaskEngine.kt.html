@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskEngine.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.taskrunner</a> &gt; <span class="el_source">TaskEngine.kt</span></div><h1>TaskEngine.kt</h1><pre class="source lang-java linenums">package com.example.taskrunner
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.Collections
+
+/** One unit of simulated work (like a network call or a database query). */
+<span class="fc" id="L17">data class TaskSpec(</span>
+<span class="fc" id="L18">    val id: String,</span>
+<span class="fc" id="L19">    val name: String,</span>
+<span class="fc" id="L20">    val durationMs: Long,</span>
+<span class="fc" id="L21">    val failAfterMs: Long? = null          // if set, the task throws after this time</span>
+<span class="fc" id="L22">)</span>
+
+<span class="fc" id="L24">enum class TaskStatus { DONE, CANCELLED, FAILED }</span>
+
+/** What actually happened to one task during a run (times are ms since the run started). */
+<span class="fc" id="L27">data class TaskRecord(</span>
+<span class="pc" id="L28">    val id: String, val name: String,</span>
+<span class="fc" id="L29">    val startMs: Long, val endMs: Long,</span>
+<span class="fc" id="L30">    val thread: String, val status: TaskStatus</span>
+)
+
+<span class="fc" id="L33">enum class RunMode(val title: String, val explanation: String) {</span>
+<span class="fc" id="L34">    SYNC_MAIN(&quot;1. Synchronous on the MAIN thread&quot;,</span>
+<span class="fc" id="L35">        &quot;Tasks run one after another and block the main thread: the UI freezes until all finish.&quot;),</span>
+<span class="fc" id="L36">    SYNC_BACKGROUND(&quot;2. Synchronous on a background thread&quot;,</span>
+<span class="fc" id="L37">        &quot;Still one after another (total = sum), but on a worker thread, so the UI stays responsive.&quot;),</span>
+<span class="fc" id="L38">    ASYNC_THREADS(&quot;3. Asynchronous, parallel threads&quot;,</span>
+<span class="fc" id="L39">        &quot;Each blocking task gets its own thread (Dispatchers.IO): total ≈ the longest task.&quot;),</span>
+<span class="fc" id="L40">    ASYNC_COROUTINES(&quot;4. Asynchronous, coroutines (non-blocking)&quot;,</span>
+<span class="fc" id="L41">        &quot;async + delay: tasks suspend instead of blocking, so all run concurrently on ONE thread (main).&quot;),</span>
+<span class="fc" id="L42">    DEPENDENCIES(&quot;5. Async with dependencies&quot;,</span>
+<span class="fc" id="L43">        &quot;Resize waits for Download, Parse waits for Fetch, Build waits for all: total ≈ critical path.&quot;),</span>
+<span class="fc" id="L44">    TIMEOUT(&quot;6. Async with a 0.9 s timeout&quot;,</span>
+<span class="fc" id="L45">        &quot;withTimeoutOrNull(900): tasks shorter than 0.9 s finish, the rest are CANCELLED.&quot;),</span>
+<span class="fc" id="L46">    FAILURE(&quot;7. Async with a failing task&quot;,</span>
+<span class="fc" id="L47">        &quot;Task 3 fails at 0.5 s: structured concurrency cancels its siblings and reports the error.&quot;),</span>
+<span class="fc" id="L48">    RACE(&quot;8. Shared counter: race vs synchronized&quot;,</span>
+<span class="fc" id="L49">        &quot;4 threads increment one counter at the same time: without synchronization updates are lost; with a lock it is exact.&quot;)</span>
+}
+
+<span class="fc" id="L52">data class RunResult(</span>
+<span class="pc" id="L53">    val mode: RunMode,</span>
+<span class="fc" id="L54">    val totalMs: Long,</span>
+<span class="fc" id="L55">    val sumOfDurationsMs: Long,</span>
+<span class="fc" id="L56">    val records: List&lt;TaskRecord&gt;,</span>
+<span class="fc" id="L57">    val note: String = &quot;&quot;</span>
+) {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">    val speedup: Double get() = if (totalMs == 0L) 0.0 else sumOfDurationsMs.toDouble() / totalMs</span>
+<span class="fc" id="L60">}</span>
+
+/**
+ * Runs the same tasks synchronously and asynchronously and measures what happens.
+ * Pure Kotlin (no Android imports), so it is unit-tested on the JVM too.
+ */
+<span class="fc" id="L66">class TaskEngine(</span>
+<span class="fc" id="L67">    private val io: CoroutineDispatcher = Dispatchers.IO,</span>
+<span class="fc" id="L68">    private val cpu: CoroutineDispatcher = Dispatchers.Default</span>
+) {
+    companion object {
+<span class="fc" id="L71">        val TASKS = listOf(</span>
+<span class="fc" id="L72">            TaskSpec(&quot;T1&quot;, &quot;Download image&quot;, 1200),</span>
+<span class="fc" id="L73">            TaskSpec(&quot;T2&quot;, &quot;Fetch profile JSON&quot;, 800),</span>
+<span class="fc" id="L74">            TaskSpec(&quot;T3&quot;, &quot;Query database&quot;, 1000),</span>
+<span class="fc" id="L75">            TaskSpec(&quot;T4&quot;, &quot;Compress logs&quot;, 600)</span>
+        )
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        val SUM_MS = TASKS.sumOf { it.durationMs }        // 3600</span>
+<span class="pc bpc" id="L78" title="2 of 6 branches missed.">        val MAX_MS = TASKS.maxOf { it.durationMs }        // 1200</span>
+
+        // Dependency graph: T1 → T5, T2 → T6, then T7 needs T3, T5, T6
+<span class="fc" id="L81">        val RESIZE = TaskSpec(&quot;T5&quot;, &quot;Resize image (needs T1)&quot;, 500)</span>
+<span class="fc" id="L82">        val PARSE = TaskSpec(&quot;T6&quot;, &quot;Parse JSON (needs T2)&quot;, 300)</span>
+<span class="fc" id="L83">        val BUILD = TaskSpec(&quot;T7&quot;, &quot;Build screen (needs T3,T5,T6)&quot;, 200)</span>
+        const val CRITICAL_PATH_MS = 1200L + 500L + 200L   // T1 → T5 → T7
+
+        const val TIMEOUT_MS = 900L
+        const val RACE_WORKERS = 4
+        const val RACE_INCREMENTS = 200_000
+    }
+
+<span class="fc" id="L91">    private fun now() = System.nanoTime() / 1_000_000</span>
+
+<span class="fc" id="L93">    private class Recorder(val t0: Long) {</span>
+<span class="pc" id="L94">        val records: MutableList&lt;TaskRecord&gt; = Collections.synchronizedList(mutableListOf())</span>
+        fun add(spec: TaskSpec, start: Long, end: Long, thread: String, status: TaskStatus) {
+<span class="fc" id="L96">            records += TaskRecord(spec.id, spec.name, start - t0, end - t0, thread, status)</span>
+<span class="fc" id="L97">        }</span>
+<span class="fc" id="L98">        fun sorted() = synchronized(records) { records.sortedBy { it.startMs } }</span>
+    }
+
+    /**
+     * Real thread name. In debug mode (e.g. JVM tests run with -ea) kotlinx.coroutines appends
+     * &quot; @coroutine#N&quot; to the name, which would make one thread look like several.
+     */
+<span class="fc" id="L105">    private fun threadName() = Thread.currentThread().name.substringBefore(&quot; @coroutine&quot;)</span>
+
+    /** BLOCKING work: occupies the current thread for the whole duration. */
+    private fun blockingWork(spec: TaskSpec, rec: Recorder) {
+<span class="fc" id="L109">        val start = now()</span>
+<span class="fc" id="L110">        Thread.sleep(spec.durationMs)</span>
+<span class="fc" id="L111">        rec.add(spec, start, now(), threadName(), TaskStatus.DONE)</span>
+<span class="fc" id="L112">    }</span>
+
+    /** NON-BLOCKING work: suspends, freeing the thread for other coroutines meanwhile. */
+    private suspend fun suspendingWork(spec: TaskSpec, rec: Recorder) {
+<span class="fc" id="L116">        val start = now()</span>
+<span class="fc" id="L117">        val thread = threadName()</span>
+<span class="fc" id="L118">        try {</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (spec.failAfterMs != null) {</span>
+<span class="fc" id="L120">                delay(spec.failAfterMs)</span>
+<span class="fc" id="L121">                rec.add(spec, start, now(), thread, TaskStatus.FAILED)</span>
+<span class="fc" id="L122">                throw IllegalStateException(&quot;${spec.name} failed&quot;)</span>
+            }
+<span class="fc" id="L124">            delay(spec.durationMs)</span>
+<span class="fc" id="L125">            rec.add(spec, start, now(), thread, TaskStatus.DONE)</span>
+<span class="fc" id="L126">        } catch (e: CancellationException) {</span>
+<span class="fc" id="L127">            rec.add(spec, start, now(), thread, TaskStatus.CANCELLED)</span>
+<span class="fc" id="L128">            throw e                               // always re-throw cancellation</span>
+        }
+<span class="fc" id="L130">    }</span>
+
+    // ---------------------------------------------------------------- 1. SYNCHRONOUS
+
+    /** Mode 1: blocks the CALLING thread. Called from a click handler, it freezes the UI. */
+    fun runSyncOnCurrentThread(): RunResult {
+<span class="fc" id="L136">        val rec = Recorder(now())</span>
+<span class="fc" id="L137">        TASKS.forEach { blockingWork(it, rec) }</span>
+<span class="fc" id="L138">        return RunResult(RunMode.SYNC_MAIN, now() - rec.t0, SUM_MS, rec.sorted())</span>
+    }
+
+    /** Mode 2: same sequential code, moved to one background thread. */
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">    suspend fun runSyncBackground(): RunResult = withContext(io) {</span>
+<span class="fc" id="L143">        val rec = Recorder(now())</span>
+<span class="fc" id="L144">        TASKS.forEach { blockingWork(it, rec) }</span>
+<span class="fc" id="L145">        RunResult(RunMode.SYNC_BACKGROUND, now() - rec.t0, SUM_MS, rec.sorted())</span>
+<span class="fc" id="L146">    }</span>
+
+    // ---------------------------------------------------------------- 2. ASYNCHRONOUS
+
+    /** Mode 3: blocking tasks in parallel, one thread each. */
+<span class="fc" id="L151">    suspend fun runAsyncThreads(): RunResult = coroutineScope {</span>
+<span class="fc" id="L152">        val rec = Recorder(now())</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">        TASKS.map { spec -&gt; async(io) { blockingWork(spec, rec) } }.awaitAll()</span>
+<span class="fc" id="L154">        RunResult(RunMode.ASYNC_THREADS, now() - rec.t0, SUM_MS, rec.sorted(),</span>
+<span class="fc" id="L155">            &quot;threads used: ${rec.sorted().map { it.thread }.distinct().size}&quot;)</span>
+<span class="fc" id="L156">    }</span>
+
+    /** Mode 4: non-blocking tasks, concurrently, on the caller's thread (main in the app). */
+<span class="fc" id="L159">    suspend fun runAsyncCoroutines(): RunResult = coroutineScope {</span>
+<span class="fc" id="L160">        val rec = Recorder(now())</span>
+<span class="fc" id="L161">        TASKS.map { spec -&gt; async { suspendingWork(spec, rec) } }.awaitAll()</span>
+<span class="fc" id="L162">        RunResult(RunMode.ASYNC_COROUTINES, now() - rec.t0, SUM_MS, rec.sorted(),</span>
+<span class="fc" id="L163">            &quot;threads used: ${rec.sorted().map { it.thread }.distinct().size}&quot;)</span>
+<span class="fc" id="L164">    }</span>
+
+    /** Mode 5: a task graph. Each task waits only for what it needs. */
+<span class="fc" id="L167">    suspend fun runDependencies(): RunResult = coroutineScope {</span>
+<span class="fc" id="L168">        val rec = Recorder(now())</span>
+<span class="fc" id="L169">        val download = async { suspendingWork(TASKS[0], rec) }</span>
+<span class="fc" id="L170">        val profile = async { suspendingWork(TASKS[1], rec) }</span>
+<span class="fc" id="L171">        val database = async { suspendingWork(TASKS[2], rec) }</span>
+<span class="fc" id="L172">        val compress = async { suspendingWork(TASKS[3], rec) }</span>
+<span class="fc" id="L173">        val resize = async { download.await(); suspendingWork(RESIZE, rec) }</span>
+<span class="fc" id="L174">        val parse = async { profile.await(); suspendingWork(PARSE, rec) }</span>
+<span class="fc" id="L175">        awaitAll(database, resize, parse, compress)</span>
+<span class="fc" id="L176">        suspendingWork(BUILD, rec)</span>
+<span class="fc" id="L177">        val sum = SUM_MS + RESIZE.durationMs + PARSE.durationMs + BUILD.durationMs</span>
+<span class="fc" id="L178">        RunResult(RunMode.DEPENDENCIES, now() - rec.t0, sum, rec.sorted(),</span>
+<span class="fc" id="L179">            &quot;critical path T1→T5→T7 = ${CRITICAL_PATH_MS} ms&quot;)</span>
+<span class="fc" id="L180">    }</span>
+
+    /** Mode 6: give up on whatever is not finished after TIMEOUT_MS. */
+<span class="fc" id="L183">    suspend fun runTimeout(): RunResult {</span>
+<span class="fc" id="L184">        val rec = Recorder(now())</span>
+<span class="fc" id="L185">        val finished = withTimeoutOrNull(TIMEOUT_MS) {</span>
+<span class="pc" id="L186">            coroutineScope { TASKS.map { spec -&gt; async { suspendingWork(spec, rec) } }.awaitAll() }</span>
+        }
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        val done = rec.sorted().count { it.status == TaskStatus.DONE }</span>
+<span class="fc" id="L189">        return RunResult(RunMode.TIMEOUT, now() - rec.t0, SUM_MS, rec.sorted(),</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if (finished == null) &quot;timed out after $TIMEOUT_MS ms: $done of ${TASKS.size} tasks finished&quot; else &quot;all finished&quot;)</span>
+    }
+
+    /** Mode 7: one child fails, so coroutineScope cancels the others and rethrows. */
+    suspend fun runFailure(): RunResult {
+<span class="fc" id="L195">        val rec = Recorder(now())</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        val tasks = TASKS.map { if (it.id == &quot;T3&quot;) it.copy(failAfterMs = 500) else it }</span>
+<span class="fc" id="L197">        val error = try {</span>
+<span class="pc" id="L198">            coroutineScope { tasks.map { spec -&gt; async { suspendingWork(spec, rec) } }.awaitAll() }</span>
+<span class="nc" id="L199">            null</span>
+<span class="fc" id="L200">        } catch (e: IllegalStateException) {</span>
+<span class="fc" id="L201">            e.message</span>
+        }
+<span class="fc" id="L203">        return RunResult(RunMode.FAILURE, now() - rec.t0, SUM_MS, rec.sorted(),</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            &quot;caught: $error; siblings cancelled: ${rec.sorted().count { it.status == TaskStatus.CANCELLED }}&quot;)</span>
+    }
+
+    /**
+     * Mode 8: the same increment loop without and with synchronization.
+     * A start gate releases all workers at the same moment, so their loops really overlap.
+     */
+    suspend fun runRace(): RunResult {
+<span class="fc" id="L212">        val rec = Recorder(now())</span>
+<span class="fc" id="L213">        val expected = RACE_WORKERS * RACE_INCREMENTS</span>
+
+<span class="fc" id="L215">        var unsafeCounter = 0                     // shared, unprotected</span>
+<span class="fc" id="L216">        val gate1 = CompletableDeferred&lt;Unit&gt;()</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">        withContext(cpu) {</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            repeat(RACE_WORKERS) { i -&gt;</span>
+<span class="fc" id="L219">                launch {</span>
+<span class="fc" id="L220">                    gate1.await()</span>
+<span class="fc" id="L221">                    val start = now()</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                    repeat(RACE_INCREMENTS) { unsafeCounter++ }     // read-modify-write: NOT atomic</span>
+<span class="fc" id="L223">                    rec.add(TaskSpec(&quot;U${i + 1}&quot;, &quot;Unsynchronized worker ${i + 1}&quot;, 0), start, now(), threadName(), TaskStatus.DONE)</span>
+<span class="fc" id="L224">                }</span>
+<span class="fc" id="L225">            }</span>
+<span class="fc" id="L226">            gate1.complete(Unit)</span>
+        }
+
+<span class="fc" id="L229">        var safeCounter = 0</span>
+<span class="fc" id="L230">        val lock = Any()</span>
+<span class="fc" id="L231">        val gate2 = CompletableDeferred&lt;Unit&gt;()</span>
+<span class="pc bpc" id="L232" title="1 of 2 branches missed.">        withContext(cpu) {</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            repeat(RACE_WORKERS) { i -&gt;</span>
+<span class="fc" id="L234">                launch {</span>
+<span class="fc" id="L235">                    gate2.await()</span>
+<span class="fc" id="L236">                    val start = now()</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">                    repeat(RACE_INCREMENTS) { synchronized(lock) { safeCounter++ } }   // one thread at a time</span>
+<span class="fc" id="L238">                    rec.add(TaskSpec(&quot;S${i + 1}&quot;, &quot;Synchronized worker ${i + 1} (lock)&quot;, 0), start, now(), threadName(), TaskStatus.DONE)</span>
+<span class="fc" id="L239">                }</span>
+<span class="fc" id="L240">            }</span>
+<span class="fc" id="L241">            gate2.complete(Unit)</span>
+        }
+<span class="fc" id="L243">        return RunResult(RunMode.RACE, now() - rec.t0, 0, rec.sorted(),</span>
+<span class="fc" id="L244">            &quot;expected $expected | unsynchronized = $unsafeCounter (lost ${expected - unsafeCounter}) | synchronized = $safeCounter&quot;)</span>
+<span class="fc" id="L245">            .also { lastRace = RaceOutcome(expected, unsafeCounter, safeCounter) }</span>
+    }
+
+<span class="fc" id="L248">    data class RaceOutcome(val expected: Int, val unsynchronized: Int, val synchronized: Int)</span>
+<span class="fc" id="L249">    @Volatile var lastRace: RaceOutcome? = null</span>
+        private set
+<span class="fc" id="L251">}</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span>Generated by the Android Gradle plugin 8.5.2</div></body></html>

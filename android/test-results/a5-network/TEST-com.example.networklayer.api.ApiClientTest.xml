@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.networklayer.api.ApiClientTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:54:04" hostname="runnervm5g69j" time="4.086">
+  <properties/>
+  <testcase name="non2xx_becomesHttpError_withTheResponseKept" classname="com.example.networklayer.api.ApiClientTest" time="3.626"/>
+  <testcase name="validJsonOfTheWrongShape_isAlsoAParsingError" classname="com.example.networklayer.api.ApiClientTest" time="0.109"/>
+  <testcase name="transportFailure_hasNoResponse" classname="com.example.networklayer.api.ApiClientTest" time="0.044"/>
+  <testcase name="getPost_and_getUsers_hitTheRightPaths" classname="com.example.networklayer.api.ApiClientTest" time="0.101"/>
+  <testcase name="getPosts_sendsGetWithLimit_andParsesTheList" classname="com.example.networklayer.api.ApiClientTest" time="0.016"/>
+  <testcase name="badJson_becomesParsingError_withTheRawBody" classname="com.example.networklayer.api.ApiClientTest" time="0.03"/>
+  <testcase name="createPost_sendsJsonBody" classname="com.example.networklayer.api.ApiClientTest" time="0.032"/>
+  <testcase name="enqueue_worksOnTheWorker_andCallsBackOnTheCallbackExecutor" classname="com.example.networklayer.api.ApiClientTest" time="0.117"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

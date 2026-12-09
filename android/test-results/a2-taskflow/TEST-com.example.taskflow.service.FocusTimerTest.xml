@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taskflow.service.FocusTimerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:53:40" hostname="runnervm5g69j" time="0.049">
+  <properties/>
+  <testcase name="progress_goesFrom0to1" classname="com.example.taskflow.service.FocusTimerTest" time="0.008"/>
+  <testcase name="startsIdle_andPublishesEveryUpdate" classname="com.example.taskflow.service.FocusTimerTest" time="0.024"/>
+  <testcase name="sameStateTwice_isNotEmittedAgain" classname="com.example.taskflow.service.FocusTimerTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

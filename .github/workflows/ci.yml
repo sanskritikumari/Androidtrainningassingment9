@@ -1,0 +1,116 @@
+name: Unit automation (business logic of assignments 1-8)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests of every module + JaCoCo coverage
+        run: ./gradlew createDebugUnitTestCoverageReport --continue --stacktrace
+
+      - name: Summarise
+        if: always()
+        run: |
+          mkdir -p ../results/android/coverage ../results/android/test-results
+          python3 ../tools/summarize.py android . ../results/android-summary.md
+          for m in a*; do
+            [ -d "$m/build/reports/coverage/test/debug" ] && cp -r "$m/build/reports/coverage/test/debug" "../results/android/coverage/$m"
+            [ -d "$m/build/test-results/testDebugUnitTest" ] && mkdir -p "../results/android/test-results/$m" && cp $m/build/test-results/testDebugUnitTest/*.xml "../results/android/test-results/$m/" || true
+          done
+          cat ../results/android-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android
+          path: results/
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick and boot an iPhone simulator
+        run: |
+          xcodebuild -version
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devs = json.load(sys.stdin)['devices']
+          for runtime in sorted(devs, reverse=True):
+              if 'iOS' in runtime:
+                  for d in devs[runtime]:
+                      if d['name'].startswith('iPhone'):
+                          print(d['udid']); sys.exit(0)
+          ")
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: XCTest suites of every Swift module + code coverage
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/results/ios"
+          xcodebuild test \
+            -scheme UnitAutomation-Package \
+            -destination "id=$SIM_UDID" \
+            -enableCodeCoverage YES \
+            -resultBundlePath "$RUNNER_TEMP/UnitAutomation.xcresult" \
+            | tee "$GITHUB_WORKSPACE/results/ios/xcodebuild.log" \
+            | grep -E "Test Case|error:|Executed|TEST (SUCCEEDED|FAILED)|\*\* BUILD"
+
+      - name: Summarise
+        if: always()
+        run: |
+          xcrun xccov view --report --json "$RUNNER_TEMP/UnitAutomation.xcresult" > "$GITHUB_WORKSPACE/results/ios/coverage.json" || true
+          xcrun xccov view --report "$RUNNER_TEMP/UnitAutomation.xcresult" > "$GITHUB_WORKSPACE/results/ios/coverage.txt" || true
+          python3 ../tools/summarize.py ios "$GITHUB_WORKSPACE/results/ios/xcodebuild.log" "$GITHUB_WORKSPACE/results/ios/coverage.json" "$GITHUB_WORKSPACE/results/ios-summary.md"
+          cat "$GITHUB_WORKSPACE/results/ios-summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios
+          path: results/
+
+  publish:
+    needs: [android, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: Push results branch
+        run: |
+          mkdir -p out
+          cp -r dl/android/* out/ 2>/dev/null || true
+          cp -r dl/ios/* out/ 2>/dev/null || true
+          { echo "# Unit automation results (${GITHUB_SHA::7})"; echo; cat out/android-summary.md 2>/dev/null; echo; cat out/ios-summary.md 2>/dev/null; } > out/SUMMARY.md
+          cat out/SUMMARY.md
+          cd out
+          git init -q -b results
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Results from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" results

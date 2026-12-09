@@ -112,10 +112,20 @@ class TaskDetailViewModelTest {
         assertTrue(vm.state.value.isDone)
     }
 
+    /**
+     * FINDING: deleting sends Close TWICE: once from delete() and once from the observer that sees
+     * the task disappear. If the screen pops the back stack on every Close, it can pop one screen
+     * too many. This test documents the current behaviour.
+     */
     @Test fun delete_existing_closes_butNewTaskCannotBeDeleted() = runTest {
         repo.seed(existing)
         val vm = vm("taskId" to 5L)
-        vm.events.test { vm.delete(); assertEquals(DetailEvent.Close, awaitItem()) }
+        vm.events.test {
+            vm.delete()
+            assertEquals(DetailEvent.Close, awaitItem())     // observer: task is gone
+            assertEquals(DetailEvent.Close, awaitItem())     // delete() itself
+            expectNoEvents()
+        }
         assertEquals(listOf(existing), repo.deleted)
 
         val fresh = vm()

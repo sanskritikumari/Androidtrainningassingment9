@@ -43,7 +43,9 @@ class TasksViewModelTest {
     }
     private val network = FakeNetworkMonitor()
     private val focus = FocusTimer()
-    private val vm = TasksViewModel(repo, network, focus)
+    // Created lazily, i.e. inside the test AFTER MainDispatcherRule has installed the test dispatcher:
+    // viewModelScope captures Dispatchers.Main.immediate when the ViewModel is constructed.
+    private val vm by lazy { TasksViewModel(repo, network, focus) }
 
     /** uiState is WhileSubscribed: keep one collector alive, like the screen does. */
     private fun TestScope.collectState() =

@@ -23,9 +23,9 @@ class HttpClientLocalServerTest {
     @Volatile private var seenHeaders = mapOf<String, String>()
     @Volatile private var seenBody = ""
 
-    private fun handle(socket: Socket) = socket.use { s ->
+    private fun handle(socket: Socket) { socket.use { s ->
         val input = s.getInputStream().bufferedReader(Charsets.UTF_8)
-        seenRequestLine = input.readLine() ?: return
+        seenRequestLine = input.readLine() ?: return@use
         val headers = mutableMapOf<String, String>()
         while (true) {
             val line = input.readLine() ?: break
@@ -48,7 +48,7 @@ class HttpClientLocalServerTest {
             write("HTTP/1.1 $code X\r\nContent-Type: application/json\r\nX-Test: yes\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
             write(bytes); flush()
         }
-    }
+    } }
 
     @Before fun start() {
         server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))

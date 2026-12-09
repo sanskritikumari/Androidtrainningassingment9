@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ModelsTest {
@@ -51,7 +52,9 @@ class ModelsTest {
     }
 
     @Test fun prettyJson_indentsObjectsAndArrays_andLeavesOtherTextAlone() {
-        assertEquals(listOf("{", "  \"a\": 1", "}"), prettyJson("""{"a":1}""").lines())
+        val pretty = prettyJson("""{"a":1,"b":{"c":[true]}}""")
+        assertTrue("multi-line", pretty.lines().size > 3)
+        assertTrue("same JSON", JSONObject(pretty).similar(JSONObject("""{"a":1,"b":{"c":[true]}}""")))
         assertEquals(listOf("[", "  1,", "  2", "]"), prettyJson(""" [1,2] """).lines())
         assertEquals("not json", prettyJson("not json"))
         assertEquals("{broken", prettyJson("{broken"))

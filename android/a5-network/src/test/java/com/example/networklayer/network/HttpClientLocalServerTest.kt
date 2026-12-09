@@ -35,9 +35,12 @@ class HttpClientLocalServerTest {
         seenHeaders = headers
         val length = headers["content-length"]?.toInt() ?: 0
         // Content-Length counts UTF-8 BYTES, the reader returns chars: read until enough bytes arrived
-        val body = StringBuilder(); var bytes = 0
-        while (bytes < length) { val c = input.read(); if (c < 0) break; body.append(c.toChar()); bytes += c.toChar().toString().toByteArray(Charsets.UTF_8).size }
-        seenBody = body.toString()
+        val received = StringBuilder(); var receivedBytes = 0
+        while (receivedBytes < length) {
+            val c = input.read(); if (c < 0) break
+            received.append(c.toChar()); receivedBytes += c.toChar().toString().toByteArray(Charsets.UTF_8).size
+        }
+        seenBody = received.toString()
         val path = seenRequestLine.split(" ")[1].substringBefore('?')
         val (code, body) = when (path) {
             "/ok" -> 200 to """{"ok":true}"""
